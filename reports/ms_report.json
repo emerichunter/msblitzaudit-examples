@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1",
-  "generated_at": "2026-12-15T09:33:33+00:00",
+  "schema_version": "1.2",
+  "generated_at": "2026-12-15T10:42:49+00:00",
   "bundle": {
     "path": "/root/work/msblitz/examples/bundle",
     "manifest": {
@@ -148,7 +148,8 @@
     "pass": 29,
     "fail": 0,
     "na": 2,
-    "conditional_na": 2
+    "conditional_na": 2,
+    "family_na": 6
   },
   "scores": {
     "performance": {
@@ -506,6 +507,66 @@
       "evidence": "aucun réplica en seed MANUAL",
       "recommendation": "Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.",
       "na_kind": null
+    },
+    {
+      "id": "PLAN-01",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Key lookup sur une grosse table",
+      "evidence": "section plan_summary_top30 absente de tous les stat_db_*.json",
+      "recommendation": "Créer l'index couvrant manquant ou réduire les colonnes lues pour supprimer le key lookup.",
+      "na_kind": "family"
+    },
+    {
+      "id": "PLAN-02",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Spill tempdb sur un plan coûteux",
+      "evidence": "section plan_summary_top30 absente de tous les stat_db_*.json",
+      "recommendation": "Réduire le volume trié/haché, corriger les estimations ou ajuster le grant mémoire du plan.",
+      "na_kind": "family"
+    },
+    {
+      "id": "PLAN-03",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Conversion implicite affectant le plan",
+      "evidence": "section plan_summary_top30 absente de tous les stat_db_*.json",
+      "recommendation": "Aligner les types de la colonne et du paramètre pour supprimer la conversion implicite.",
+      "na_kind": "family"
+    },
+    {
+      "id": "PLAN-04",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Écart entre lignes estimées et réelles",
+      "evidence": "section plan_summary_top30 absente de tous les stat_db_*.json",
+      "recommendation": "Mettre à jour les statistiques et corriger la requête ou le prédicat pour améliorer l'estimation.",
+      "na_kind": "family"
+    },
+    {
+      "id": "STAT-01",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Histogramme fortement déséquilibré",
+      "evidence": "section stat_histograms absente de tous les stat_db_*.json",
+      "recommendation": "Mettre à jour les statistiques et envisager un index filtré ou une colonne dérivée pour les valeurs denses.",
+      "na_kind": "family"
+    },
+    {
+      "id": "STAT-02",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Statistiques périmées",
+      "evidence": "section stat_histograms absente de tous les stat_db_*.json",
+      "recommendation": "Mettre à jour les statistiques (UPDATE STATISTICS) et planifier leur maintenance automatique.",
+      "na_kind": "family"
     }
   ],
   "databases": [
@@ -852,6 +913,18 @@
         "state": "last_run_outcome=0"
       }
     ]
+  },
+  "plans": {
+    "present": false,
+    "reason": "section plan_summary_top30 absente de tous les stat_db_*.json",
+    "count": 0,
+    "entries": []
+  },
+  "histograms": {
+    "present": false,
+    "reason": "section stat_histograms absente de tous les stat_db_*.json",
+    "count": 0,
+    "entries": []
   },
   "limits": [
     "Instantané ponctuel : aucune tendance historique (croissance, dérive de configuration, récurrence des incidents) n'est évaluée.",

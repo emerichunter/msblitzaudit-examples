@@ -3,20 +3,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>msBlitzAudit — Rapport d'audit SQL Server</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f6fb;--card:#fff;--ink:#1c2230;--muted:#5a6478;--line:#dbe1ec;--pass:#1f7a4d;--passbg:#e5f5ec;--fail:#b3261e;--failbg:#fbe9e7;--na:#6b5b12;--nabg:#faf3d5;--accent:#1f4e79}
-@media (prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1a2029;--ink:#e8edf5;--muted:#a5b0c2;--line:#2c3644;--pass:#63d29b;--passbg:#123526;--fail:#ff8a80;--failbg:#3a1916;--na:#e8cf6b;--nabg:#332c12;--accent:#8ab4e8}}
+:root{color-scheme:dark;--bg:#11151c;--card:#1a2029;--ink:#e8edf5;--muted:#a5b0c2;--line:#2c3644;--pass:#63d29b;--passbg:#123526;--fail:#ff8a80;--failbg:#3a1916;--na:#e8cf6b;--nabg:#332c12;--accent:#8ab4e8;--hover:#5aa0e8;--hdr1:#1f4e79;--hdr2:#2c6e9b}
+body.light-mode{color-scheme:light;--bg:#f4f6fb;--card:#fff;--ink:#1c2230;--muted:#5a6478;--line:#dbe1ec;--pass:#1f7a4d;--passbg:#e5f5ec;--fail:#b3261e;--failbg:#fbe9e7;--na:#6b5b12;--nabg:#faf3d5;--accent:#1f4e79;--hover:#1d4ed8;--hdr1:#1f4e79;--hdr2:#2c6e9b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-header{background:linear-gradient(135deg,#1f4e79,#2c6e9b);color:#fff;padding:28px 24px}
-header h1{margin:0 0 6px;font-size:24px}
-header p{margin:0;opacity:.9}
-main{max-width:1180px;margin:0 auto;padding:24px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;transition:background-color .3s,color .3s}
+.control-bar{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 20px -12px rgba(0,0,0,.5)}
+.control-title{font-weight:700;color:var(--accent);font-size:15px}
+.control-actions{display:flex;flex-wrap:wrap;gap:10px}
+.switch-btn{display:inline-flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 15px;cursor:pointer;color:var(--ink);font-weight:600;font-size:.85rem;transition:border-color .2s,box-shadow .2s}
+.switch-btn:hover{border-color:var(--accent);box-shadow:0 0 14px -4px var(--accent)}
+.icon-svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:middle}
+.icon-up{stroke:#fff;width:22px;height:22px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px}
+.nav-menu{position:sticky;top:66px;z-index:90;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 18px;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px -14px rgba(0,0,0,.5)}
+.nav-menu strong{color:var(--muted);margin-right:6px;font-weight:600}
+.nav-menu a{text-decoration:none;color:var(--ink);font-weight:500;padding:7px 13px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.85em;transition:background-color .2s,color .2s,transform .2s}
+.nav-menu a:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(-2px)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px;scroll-margin-top:130px}
 h2{margin:0 0 14px;font-size:18px;color:var(--accent)}
 h3{margin:18px 0 8px;font-size:15px}
 table{width:100%;border-collapse:collapse;margin:8px 0}
 th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+tbody tr{transition:background-color .2s}
+tbody tr:hover{background:var(--bg)}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 .kv div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
 .kv span{display:block;color:var(--muted);font-size:12px}
@@ -36,247 +46,289 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 .meta{color:var(--muted);font-size:12px;margin:0 0 6px}
 .evidence{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;word-break:break-word}
 ul{margin:8px 0;padding-left:20px}
+
+/* --- Bloc technique cliquable et copiable --- */
+.query-wrapper{position:relative;display:flex;align-items:flex-start;gap:8px;max-width:100%}
+.query-content{flex-grow:1;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;max-height:1.6em;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;cursor:pointer}
+.query-content:not(.expanded){mask-image:linear-gradient(90deg,#000 80%,transparent);-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.query-content.expanded{-webkit-line-clamp:unset;max-height:none;background:var(--bg);border-left:3px solid var(--accent);padding:10px 13px;color:var(--ink);border-radius:0 8px 8px 0;white-space:pre-wrap;word-break:break-word;mask-image:none;-webkit-mask-image:none}
+.query-wrapper .copy-btn{flex:0 0 auto;padding:4px;border-radius:4px;background:var(--bg);border:1px solid var(--line);color:var(--muted);cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center}
+.query-wrapper:hover .copy-btn{opacity:1}
+.copy-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.copy-btn.copied{background:#10b981;color:#fff;border-color:#10b981}
+
+#backToTop{position:fixed;bottom:30px;right:30px;width:50px;height:50px;background:var(--accent);color:#fff;border:none;border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 15px -4px rgba(0,0,0,.4);transition:transform .3s,background-color .3s;z-index:1000}
+#backToTop:hover{transform:translateY(-5px);background:var(--hover)}
+.timestamp{font-size:.85em;color:var(--muted);text-align:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-weight:500}
 footer{color:var(--muted);text-align:center;padding:18px;font-size:12px}
 </style></head><body>
-<header>
-<h1>Rapport d'audit SQL Server — msBlitzAudit</h1>
-<p>Instance msag1 · généré le 2026-12-15T09:33:33+00:00</p>
-</header><main>
-<section><h2>1. Instance auditée</h2><div class="kv">
-<div><span>Machine</span><strong>msag1</strong></div>
-<div><span>Version SQL Server</span><strong>16.0.4335.5</strong></div>
-<div><span>Édition</span><strong>Developer Edition (64-bit)</strong></div>
-<div><span>Niveau produit / mise à jour</span><strong>RTM / CU28</strong></div>
-<div><span>Collecte (UTC)</span><strong>2026-12-14T15:57:18.951440+00:00</strong></div>
-<div><span>Bundle</span><strong>/root/work/msblitz/examples/bundle</strong></div>
-<div><span>Empreinte SHA-256 du bundle</span><strong>6899f779717dc54197cbdb6e43fa1d0caaf36ebe34e9138f9e778f4627c9df7e</strong></div>
-<div><span>Intégrité SHA256SUMS</span><strong>vérifiée</strong></div>
+<div class="control-bar">
+<div class="control-title"><span data-i18n="report_title">Rapport d'audit SQL Server — msBlitzAudit</span></div>
+<div class="control-actions">
+<button class="switch-btn" id="query-toggle-btn" onclick="toggleQueries()" title="Replier ou déplier les blocs"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon-svg"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h10"></path></svg></span><span id="query-toggle-text" data-i18n="toggle_query_short">COURT / LONG</span></button>
+<button class="switch-btn" onclick="toggleLanguage()" title="Basculer la langue"><span id="lang-icon" class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span> <span id="lang-text" data-i18n="lang_switch">EN</span></button>
+<button class="switch-btn" onclick="toggleTheme()" title="Basculer le thème"><span id="theme-icon" class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="icon-svg"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg></span> <span id="theme-text">Mode clair</span></button>
+</div></div>
+<div class="wrap">
+<nav class="nav-menu">
+<strong><span data-i18n="nav_title">Navigation rapide :</span></strong>
+<a href="#s1"><span data-i18n="nav_overview">1. Instance auditée</span></a>
+<a href="#s2"><span data-i18n="nav_summary">2. Synthèse</span></a>
+<a href="#s3"><span data-i18n="nav_findings">3. Findings par axe</span></a>
+<a href="#s4"><span data-i18n="nav_na">4. Contrôles NA</span></a>
+<a href="#s5"><span data-i18n="nav_databases">5. Bases de données</span></a>
+<a href="#s6"><span data-i18n="nav_waits">6. Attentes</span></a>
+<a href="#s7"><span data-i18n="nav_memory">7. Mémoire</span></a>
+<a href="#s8"><span data-i18n="nav_backups">8. Sauvegardes</span></a>
+<a href="#s9"><span data-i18n="nav_integrity">9. Intégrité</span></a>
+<a href="#s10"><span data-i18n="nav_agent">10. Agent</span></a>
+<a href="#s11"><span data-i18n="nav_hadr">11. Always On</span></a>
+<a href="#s12"><span data-i18n="nav_plans">12. Plans et distribution</span></a>
+<a href="#s13"><span data-i18n="nav_limits">13. Limites du rapport</span></a>
+</nav>
+<section id="s1"><h2><span data-i18n="s1_title">1. Instance auditée</span></h2>
+<div class="kv">
+<div><span><span data-i18n="k_machine">Machine</span></span><strong>msag1</strong></div>
+<div><span><span data-i18n="k_version">Version SQL Server</span></span><strong>16.0.4335.5</strong></div>
+<div><span><span data-i18n="k_edition">Édition</span></span><strong>Developer Edition (64-bit)</strong></div>
+<div><span><span data-i18n="k_product_level">Niveau produit / mise à jour</span></span><strong>RTM / CU28</strong></div>
+<div><span><span data-i18n="k_collected">Collecte (UTC)</span></span><strong>2026-12-14T15:57:18.951440+00:00</strong></div>
+<div><span><span data-i18n="k_bundle">Bundle</span></span><strong>/root/work/msblitz/examples/bundle</strong></div>
+<div><span><span data-i18n="k_fingerprint">Empreinte SHA-256 du bundle</span></span><strong>6899f779717dc54197cbdb6e43fa1d0caaf36ebe34e9138f9e778f4627c9df7e</strong></div>
+<div><span><span data-i18n="k_integrity">Intégrité SHA256SUMS</span></span><strong><span data-i18n="val_ok">vérifiée</span></strong></div>
 </div>
 </section>
-<section><h2>2. Synthèse</h2>
+<section id="s2"><h2><span data-i18n="s2_title">2. Synthèse</span></h2>
 <div class="cards">
-<div class="card"><b class="pass">29</b><span>Contrôles passés</span></div>
-<div class="card"><b class="fail">0</b><span>Contrôles en échec</span></div>
-<div class="card"><b class="na">2</b><span>NA statiques</span></div>
-<div class="card"><b class="na">2</b><span>NA conditionnels</span></div>
-</div><h3>Score par axe</h3>
-<table><thead><tr><th>Axe</th><th>Passés</th><th>Échecs</th><th>NA</th><th>Score</th></tr></thead><tbody>
-<tr><td>Performance</td><td>14</td><td>0</td><td>1</td><td>100.0%</td></tr>
-<tr><td>Stabilité</td><td>5</td><td>0</td><td>0</td><td>100.0%</td></tr>
-<tr><td>Sécurité</td><td>6</td><td>0</td><td>1</td><td>100.0%</td></tr>
-<tr><td>Disponibilité</td><td>4</td><td>0</td><td>2</td><td>100.0%</td></tr>
+<div class="card"><b class="pass">29</b><span data-i18n="card_pass">Contrôles passés</span></div>
+<div class="card"><b class="fail">0</b><span data-i18n="card_fail">Contrôles en échec</span></div>
+<div class="card"><b class="na">2</b><span data-i18n="card_na">NA statiques</span></div>
+<div class="card"><b class="na">2</b><span data-i18n="card_cna">NA conditionnels</span></div>
+<div class="card"><b class="na">6</b><span data-i18n="card_fna">NA famille absente</span></div>
+</div><h3><span data-i18n="score_by_axis">Score par axe</span></h3>
+<table><thead><tr><th><span data-i18n="th_axis">Axe</span></th><th><span data-i18n="th_pass">Passés</span></th><th><span data-i18n="th_fail">Échecs</span></th><th><span data-i18n="th_na">NA</span></th><th><span data-i18n="th_score">Score</span></th></tr></thead><tbody>
+<tr><td><span data-i18n="axis_performance">Performance</span></td><td>14</td><td>0</td><td>1</td><td>100.0%</td></tr>
+<tr><td><span data-i18n="axis_stability">Stabilité</span></td><td>5</td><td>0</td><td>0</td><td>100.0%</td></tr>
+<tr><td><span data-i18n="axis_security">Sécurité</span></td><td>6</td><td>0</td><td>1</td><td>100.0%</td></tr>
+<tr><td><span data-i18n="axis_availability">Disponibilité</span></td><td>4</td><td>0</td><td>2</td><td>100.0%</td></tr>
 </tbody></table></section>
-<section><h2>3. Findings par axe</h2>
-<h3>Performance</h3>
+<section id="s3"><h2><span data-i18n="s3_title">3. Findings par axe</span></h2>
+<h3><span data-i18n="axis_performance">Performance</span></h3>
 <div class="finding pass">
-<h3>PERF-01 — MAXDOP = 0 <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 97 configuration(s) ; attendu max degree of parallelism value_in_use=0</p>
-<p>Recommandation : Fixer MAXDOP selon le nombre de cœurs et la charge ; ne pas laisser 0 par défaut.</p>
+<h3>PERF-01 — <span data-i18n="ctl_PERF-01_title">MAXDOP = 0</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">97 configuration(s) ; attendu max degree of parallelism value_in_use=0</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-01_rec">Fixer MAXDOP selon le nombre de cœurs et la charge ; ne pas laisser 0 par défaut.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-02 — cost threshold for parallelism = 5 <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 97 configuration(s) ; attendu cost threshold for parallelism value_in_use=5</p>
-<p>Recommandation : Relever le seuil de parallélisme au-delà de 5 pour éviter le parallélisme parasite.</p>
+<h3>PERF-02 — <span data-i18n="ctl_PERF-02_title">cost threshold for parallelism = 5</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">97 configuration(s) ; attendu cost threshold for parallelism value_in_use=5</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-02_rec">Relever le seuil de parallélisme au-delà de 5 pour éviter le parallélisme parasite.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-03 — optimize for ad hoc workloads = 0 <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 97 configuration(s) ; attendu optimize for ad hoc workloads value_in_use=0</p>
-<p>Recommandation : Activer optimize for ad hoc workloads pour limiter la pollution du cache de plans.</p>
+<h3>PERF-03 — <span data-i18n="ctl_PERF-03_title">optimize for ad hoc workloads = 0</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">97 configuration(s) ; attendu optimize for ad hoc workloads value_in_use=0</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-03_rec">Activer optimize for ad hoc workloads pour limiter la pollution du cache de plans.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-04 — AUTO_SHRINK ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_auto_shrink_on=true</p>
-<p>Recommandation : Désactiver AUTO_SHRINK sur la base et surveiller la croissance des fichiers.</p>
+<h3>PERF-04 — <span data-i18n="ctl_PERF-04_title">AUTO_SHRINK ON sur blitz_bad_db</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu blitz_bad_db is_auto_shrink_on=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-04_rec">Désactiver AUTO_SHRINK sur la base et surveiller la croissance des fichiers.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-05 — AUTO_CLOSE ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_auto_close_on=true</p>
-<p>Recommandation : Désactiver AUTO_CLOSE : la fermeture/réouverture dégrade le cache et les plans.</p>
+<h3>PERF-05 — <span data-i18n="ctl_PERF-05_title">AUTO_CLOSE ON sur blitz_bad_db</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu blitz_bad_db is_auto_close_on=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-05_rec">Désactiver AUTO_CLOSE : la fermeture/réouverture dégrade le cache et les plans.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-06 — Table heap sans clé primaire (dbo.heap_no_pk) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu heap_no_pk is_heap=true no_pk=true</p>
-<p>Recommandation : Créer une clé primaire clustering sur la table heap sans PK.</p>
+<h3>PERF-06 — <span data-i18n="ctl_PERF-06_title">Table heap sans clé primaire (dbo.heap_no_pk)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu heap_no_pk is_heap=true no_pk=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-06_rec">Créer une clé primaire clustering sur la table heap sans PK.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-07 — Index clustered sur colonne GUID (dbo.guid_clustered) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu guid_clustered clustered_on_guid=true</p>
-<p>Recommandation : Remplacer la PK clustered sur GUID NEWID() par une clé séquentielle ou un GUID séquentiel.</p>
+<h3>PERF-07 — <span data-i18n="ctl_PERF-07_title">Index clustered sur colonne GUID (dbo.guid_clustered)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu guid_clustered clustered_on_guid=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-07_rec">Remplacer la PK clustered sur GUID NEWID() par une clé séquentielle ou un GUID séquentiel.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-08 — Index jamais lu mais écrit (ix_never_read) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité LOW</p>
-<p class="evidence">Preuve : 3 statistique(s) ; attendu ix_never_read is_write_only_index=true</p>
-<p>Recommandation : Supprimer ou fusionner l&#x27;index jamais lu qui ne génère que des écritures.</p>
+<h3>PERF-08 — <span data-i18n="ctl_PERF-08_title">Index jamais lu mais écrit (ix_never_read)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> LOW</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 statistique(s) ; attendu ix_never_read is_write_only_index=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-08_rec">Supprimer ou fusionner l&#x27;index jamais lu qui ne génère que des écritures.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-09 — Fonction scalaire T-SQL (dbo.fn_scalar_bad) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu fn_scalar_bad présent</p>
-<p>Recommandation : Réécrire la fonction scalaire en fonction inline ou en logique ensembliste.</p>
+<h3>PERF-09 — <span data-i18n="ctl_PERF-09_title">Fonction scalaire T-SQL (dbo.fn_scalar_bad)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu fn_scalar_bad présent</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-09_rec">Réécrire la fonction scalaire en fonction inline ou en logique ensembliste.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-10 — Index redondant sur dbo.table_redundant_idx <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité LOW</p>
-<p class="evidence">Preuve : 3 statistique(s) ; attendu redundant_indexes sur table_redundant_idx</p>
-<p>Recommandation : Supprimer l&#x27;index redondant dont les colonnes clés sont un préfixe d&#x27;un autre index.</p>
+<h3>PERF-10 — <span data-i18n="ctl_PERF-10_title">Index redondant sur dbo.table_redundant_idx</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> LOW</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 statistique(s) ; attendu redundant_indexes sur table_redundant_idx</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-10_rec">Supprimer l&#x27;index redondant dont les colonnes clés sont un préfixe d&#x27;un autre index.</span></p>
 </div>
 <div class="finding pass">
-<h3>PERF-11 — Autogrowth en pourcentage (blitz_pct_growth) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 3 statistique(s) ; attendu is_percent_growth=true</p>
-<p>Recommandation : Remplacer l&#x27;autogrowth en pourcentage par une croissance fixe en Mo.</p>
+<h3>PERF-11 — <span data-i18n="ctl_PERF-11_title">Autogrowth en pourcentage (blitz_pct_growth)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 statistique(s) ; attendu is_percent_growth=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_PERF-11_rec">Remplacer l&#x27;autogrowth en pourcentage par une croissance fixe en Mo.</span></p>
 </div>
 <div class="finding pass">
-<h3>WAIT-01 — Attente dominante non bénigne &gt; 10 % du wait_time_ms total <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 102 attentes ; dominante non bénigne VDI_CLIENT_OTHER=6240050 ms (4.5%) ; seuil 10%</p>
-<p>Recommandation : Identifier la requête ou la charge responsable de l&#x27;attente dominante et la corriger.</p>
+<h3>WAIT-01 — <span data-i18n="ctl_WAIT-01_title">Attente dominante non bénigne &gt; 10 % du wait_time_ms total</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">102 attentes ; dominante non bénigne VDI_CLIENT_OTHER=6240050 ms (4.5%) ; seuil 10%</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_WAIT-01_rec">Identifier la requête ou la charge responsable de l&#x27;attente dominante et la corriger.</span></p>
 </div>
 <div class="finding pass">
-<h3>WAIT-02 — Attentes ciblées &gt; 10 % du wait_time_ms total <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : ciblées=11701 ms (0.0%) sur 139976819 ms ; seuil 10% ; top: LCK_M_U=4553ms, PAGEIOLATCH_SH=2354ms, WRITELOG=1978ms</p>
-<p>Recommandation : Traiter en priorité les attentes I/O, log, parallélisme et verrous majoritaires.</p>
+<h3>WAIT-02 — <span data-i18n="ctl_WAIT-02_title">Attentes ciblées &gt; 10 % du wait_time_ms total</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">ciblées=11701 ms (0.0%) sur 139976819 ms ; seuil 10% ; top: LCK_M_U=4553ms, PAGEIOLATCH_SH=2354ms, WRITELOG=1978ms</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_WAIT-02_rec">Traiter en priorité les attentes I/O, log, parallélisme et verrous majoritaires.</span></p>
 </div>
 <div class="finding pass">
-<h3>MEM-01 — Clerk hors buffer pool dominant ou MEMORYCLERK_SQL* anormal <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Performance · gravité MED</p>
-<p class="evidence">Preuve : 20 clerks ; hors buffer pool 136824 KB ; premier=MEMORYCLERK_SOSNODE 39.7% ; premier SQL=MEMORYCLERK_SQLSTORENG 9.9%</p>
-<p>Recommandation : Revoir la consommation des clerks hors buffer pool et plafonner les clerks SQL anormaux.</p>
+<h3>MEM-01 — <span data-i18n="ctl_MEM-01_title">Clerk hors buffer pool dominant ou MEMORYCLERK_SQL* anormal</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_performance">Performance</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">20 clerks ; hors buffer pool 136824 KB ; premier=MEMORYCLERK_SOSNODE 39.7% ; premier SQL=MEMORYCLERK_SQLSTORENG 9.9%</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_MEM-01_rec">Revoir la consommation des clerks hors buffer pool et plafonner les clerks SQL anormaux.</span></p>
 </div>
-<h3>Stabilité</h3>
+<h3><span data-i18n="axis_stability">Stabilité</span></h3>
 <div class="finding pass">
-<h3>STAB-01 — Base en SIMPLE sans sauvegarde (blitz_bad_db) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Stabilité · gravité HIGH</p>
-<p class="evidence">Preuve : blitz_bad_db SIMPLE=True, sauvegarde absente=True (sources catalog_db_*.json + backup/backupset.json)</p>
-<p>Recommandation : Passer la base en FULL et mettre en place une sauvegarde complète et log régulière.</p>
-</div>
-<div class="finding pass">
-<h3>STAB-02 — page_verify = NONE sur blitz_bad_db <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Stabilité · gravité HIGH</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db page_verify_option_desc=NONE</p>
-<p>Recommandation : Activer PAGE_VERIFY CHECKSUM sur la base pour détecter la corruption.</p>
+<h3>STAB-01 — <span data-i18n="ctl_STAB-01_title">Base en SIMPLE sans sauvegarde (blitz_bad_db)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_stability">Stabilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">blitz_bad_db SIMPLE=True, sauvegarde absente=True (sources catalog_db_*.json + backup/backupset.json)</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_STAB-01_rec">Passer la base en FULL et mettre en place une sauvegarde complète et log régulière.</span></p>
 </div>
 <div class="finding pass">
-<h3>STAB-03 — Base sans sauvegarde complète de moins de 7 jours <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Stabilité · gravité HIGH</p>
-<p class="evidence">Preuve : 2 ligne(s) backupset ; blitz_bad_db=aucune sauvegarde complète; blitz_pct_growth=aucune sauvegarde complète</p>
-<p>Recommandation : Planifier des sauvegardes complètes régulières (moins de 7 jours) pour chaque base.</p>
+<h3>STAB-02 — <span data-i18n="ctl_STAB-02_title">page_verify = NONE sur blitz_bad_db</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_stability">Stabilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu blitz_bad_db page_verify_option_desc=NONE</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_STAB-02_rec">Activer PAGE_VERIFY CHECKSUM sur la base pour détecter la corruption.</span></p>
 </div>
 <div class="finding pass">
-<h3>STAB-04 — Page suspecte détectée (msdb.dbo.suspect_pages) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Stabilité · gravité HIGH</p>
-<p class="evidence">Preuve : 0 page suspecte mesurée (famille vide ou aucune ligne)</p>
-<p>Recommandation : Investiguer les pages suspectes, restaurer depuis une sauvegarde saine et lancer DBCC CHECKDB.</p>
+<h3>STAB-03 — <span data-i18n="ctl_STAB-03_title">Base sans sauvegarde complète de moins de 7 jours</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_stability">Stabilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">2 ligne(s) backupset ; blitz_bad_db=aucune sauvegarde complète; blitz_pct_growth=aucune sauvegarde complète</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_STAB-03_rec">Planifier des sauvegardes complètes régulières (moins de 7 jours) pour chaque base.</span></p>
 </div>
 <div class="finding pass">
-<h3>AGENT-01 — Job SQL Agent en échec ou jamais exécuté <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Stabilité · gravité MED</p>
-<p class="evidence">Preuve : 1 job(s) ; blitz_failing_job=last_run_outcome=0</p>
-<p>Recommandation : Corriger le job SQL Agent en échec et vérifier la planification des jobs jamais exécutés.</p>
-</div>
-<h3>Sécurité</h3>
-<div class="finding pass">
-<h3>SEC-01 — Compte sa actif et non renommé <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité HIGH</p>
-<p class="evidence">Preuve : 33 principal(aux) ; attendu name=sa is_disabled=false</p>
-<p>Recommandation : Désactiver ou renommer le compte sa et utiliser une authentification nominative.</p>
+<h3>STAB-04 — <span data-i18n="ctl_STAB-04_title">Page suspecte détectée (msdb.dbo.suspect_pages)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_stability">Stabilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">0 page suspecte mesurée (famille vide ou aucune ligne)</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_STAB-04_rec">Investiguer les pages suspectes, restaurer depuis une sauvegarde saine et lancer DBCC CHECKDB.</span></p>
 </div>
 <div class="finding pass">
-<h3>SEC-03 — Cross-database ownership chaining activé <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité MED</p>
-<p class="evidence">Preuve : 97 configuration(s) ; attendu cross db ownership chaining value_in_use=1</p>
-<p>Recommandation : Désactiver cross-database ownership chaining et gérer les permissions par base.</p>
+<h3>AGENT-01 — <span data-i18n="ctl_AGENT-01_title">Job SQL Agent en échec ou jamais exécuté</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_stability">Stabilité</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">1 job(s) ; blitz_failing_job=last_run_outcome=0</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_AGENT-01_rec">Corriger le job SQL Agent en échec et vérifier la planification des jobs jamais exécutés.</span></p>
+</div>
+<h3><span data-i18n="axis_security">Sécurité</span></h3>
+<div class="finding pass">
+<h3>SEC-01 — <span data-i18n="ctl_SEC-01_title">Compte sa actif et non renommé</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">33 principal(aux) ; attendu name=sa is_disabled=false</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-01_rec">Désactiver ou renommer le compte sa et utiliser une authentification nominative.</span></p>
 </div>
 <div class="finding pass">
-<h3>SEC-04 — TRUSTWORTHY ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité HIGH</p>
-<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_trustworthy_on=true</p>
-<p>Recommandation : Repasser blitz_bad_db en TRUSTWORTHY OFF et vérifier les assemblies signées.</p>
+<h3>SEC-03 — <span data-i18n="ctl_SEC-03_title">Cross-database ownership chaining activé</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">97 configuration(s) ; attendu cross db ownership chaining value_in_use=1</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-03_rec">Désactiver cross-database ownership chaining et gérer les permissions par base.</span></p>
 </div>
 <div class="finding pass">
-<h3>SEC-05 — Linked server avec login mappé <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité MED</p>
-<p class="evidence">Preuve : 1 linked server(s) ; attendu has_login_mapping=true</p>
-<p>Recommandation : Retirer le mapping de login du linked server sauf besoin métier documenté.</p>
+<h3>SEC-04 — <span data-i18n="ctl_SEC-04_title">TRUSTWORTHY ON sur blitz_bad_db</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">3 catalogue(s) ; attendu blitz_bad_db is_trustworthy_on=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-04_rec">Repasser blitz_bad_db en TRUSTWORTHY OFF et vérifier les assemblies signées.</span></p>
 </div>
 <div class="finding pass">
-<h3>SEC-06 — Login SQL sans CHECK_POLICY (blitz_weak_login) <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité MED</p>
-<p class="evidence">Preuve : 33 principal(aux) ; attendu blitz_weak_login is_policy_checked=false</p>
-<p>Recommandation : Activer la politique de mot de passe et l&#x27;expiration sur le login concerné.</p>
+<h3>SEC-05 — <span data-i18n="ctl_SEC-05_title">Linked server avec login mappé</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">1 linked server(s) ; attendu has_login_mapping=true</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-05_rec">Retirer le mapping de login du linked server sauf besoin métier documenté.</span></p>
 </div>
 <div class="finding pass">
-<h3>SEC-07 — Aucun audit SQL Server configuré <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Sécurité · gravité MED</p>
-<p class="evidence">Preuve : 0 audit(s) ; attendu liste vide</p>
-<p>Recommandation : Configurer un audit SQL Server avec une cible persistante et une purge maîtrisée.</p>
-</div>
-<h3>Disponibilité</h3>
-<div class="finding pass">
-<h3>AG-01 — Réplica déconnecté ou non sain <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Disponibilité · gravité HIGH</p>
-<p class="evidence">Preuve : aucun réplica déconnecté / NOT_HEALTHY (un état NULL est toléré)</p>
-<p>Recommandation : Rétablir la connexion du réplica et investiguer tout état opérationnel NOT_HEALTHY.</p>
+<h3>SEC-06 — <span data-i18n="ctl_SEC-06_title">Login SQL sans CHECK_POLICY (blitz_weak_login)</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">33 principal(aux) ; attendu blitz_weak_login is_policy_checked=false</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-06_rec">Activer la politique de mot de passe et l&#x27;expiration sur le login concerné.</span></p>
 </div>
 <div class="finding pass">
-<h3>AG-02 — Base AG non synchronisée ou en mauvaise santé <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Disponibilité · gravité HIGH</p>
-<p class="evidence">Preuve : 2 état(s) de base ; aucun NOT SYNCHRONIZING / NOT_HEALTHY</p>
-<p>Recommandation : Rétablir la synchronisation de la base AG et vérifier le réseau et les files de redo.</p>
+<h3>SEC-07 — <span data-i18n="ctl_SEC-07_title">Aucun audit SQL Server configuré</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_security">Sécurité</span> · <span data-i18n="lbl_severity">gravité</span> MED</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">0 audit(s) ; attendu liste vide</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_SEC-07_rec">Configurer un audit SQL Server avec une cible persistante et une purge maîtrisée.</span></p>
+</div>
+<h3><span data-i18n="axis_availability">Disponibilité</span></h3>
+<div class="finding pass">
+<h3>AG-01 — <span data-i18n="ctl_AG-01_title">Réplica déconnecté ou non sain</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_availability">Disponibilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">aucun réplica déconnecté / NOT_HEALTHY (un état NULL est toléré)</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_AG-01_rec">Rétablir la connexion du réplica et investiguer tout état opérationnel NOT_HEALTHY.</span></p>
 </div>
 <div class="finding pass">
-<h3>AG-04 — Flux de synchronisation suspendu <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Disponibilité · gravité HIGH</p>
-<p class="evidence">Preuve : 2 état(s) de base ; aucun flux suspendu</p>
-<p>Recommandation : Reprendre le flux suspendu et qualifier la cause (réseau, disque, quorum).</p>
+<h3>AG-02 — <span data-i18n="ctl_AG-02_title">Base AG non synchronisée ou en mauvaise santé</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_availability">Disponibilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">2 état(s) de base ; aucun NOT SYNCHRONIZING / NOT_HEALTHY</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_AG-02_rec">Rétablir la synchronisation de la base AG et vérifier le réseau et les files de redo.</span></p>
 </div>
 <div class="finding pass">
-<h3>AG-06 — SEEDING_MODE = MANUAL <span class="badge pass">PASS</span></h3>
-<p class="meta">Axe Disponibilité · gravité LOW</p>
-<p class="evidence">Preuve : aucun réplica en seed MANUAL</p>
-<p>Recommandation : Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.</p>
+<h3>AG-04 — <span data-i18n="ctl_AG-04_title">Flux de synchronisation suspendu</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_availability">Disponibilité</span> · <span data-i18n="lbl_severity">gravité</span> HIGH</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">2 état(s) de base ; aucun flux suspendu</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_AG-04_rec">Reprendre le flux suspendu et qualifier la cause (réseau, disque, quorum).</span></p>
+</div>
+<div class="finding pass">
+<h3>AG-06 — <span data-i18n="ctl_AG-06_title">SEEDING_MODE = MANUAL</span> <span class="badge pass">PASS</span></h3>
+<p class="meta"><span data-i18n="lbl_axis">Axe</span> <span data-i18n="axis_availability">Disponibilité</span> · <span data-i18n="lbl_severity">gravité</span> LOW</p>
+<p class="evidence"><span data-i18n="lbl_evidence">Preuve</span> <span class="query-wrapper"><span class="query-content">aucun réplica en seed MANUAL</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></p>
+<p><span data-i18n="lbl_recommendation">Recommandation</span> <span data-i18n="ctl_AG-06_rec">Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.</span></p>
 </div>
 </section>
-<section><h2>4. Contrôles non applicables (NA)</h2>
-<table><thead><tr><th>ID</th><th>Titre</th><th>Type</th><th>Motivation</th></tr></thead><tbody>
-<tr><td>PERF-12</td><td>tempdb mono-fichier de données</td><td>statique</td><td>tempdb mono-fichier — conteneur Linux mono-instance : tempdb 2 fichiers, non représentatif</td></tr>
-<tr><td>SEC-02</td><td>xp_cmdshell activé</td><td>statique</td><td>xp_cmdshell non supporté sous Linux (Msg 15392) — non applicable</td></tr>
-<tr><td>AG-03</td><td>SYNCHRONOUS_COMMIT avec failover MANUAL</td><td>conditionnel</td><td>cluster_type_desc=NONE sur ag1 : bascule automatique inexistante par construction</td></tr>
-<tr><td>AG-05</td><td>Aucun listener AG configuré</td><td>conditionnel</td><td>cluster_type_desc=NONE sur ag1 : aucun listener possible dans ce mode</td></tr>
+<section id="s4"><h2><span data-i18n="s4_title">4. Contrôles non applicables (NA)</span></h2>
+<table><thead><tr><th><span data-i18n="th_id">ID</span></th><th><span data-i18n="th_title">Titre</span></th><th><span data-i18n="th_type">Type</span></th><th><span data-i18n="th_motivation">Motivation</span></th></tr></thead><tbody>
+<tr><td>PERF-12</td><td><span data-i18n="ctl_PERF-12_title">tempdb mono-fichier de données</span></td><td><span data-i18n="kind_static">statique</span></td><td><span class="query-wrapper"><span class="query-content">tempdb mono-fichier — conteneur Linux mono-instance : tempdb 2 fichiers, non représentatif</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>SEC-02</td><td><span data-i18n="ctl_SEC-02_title">xp_cmdshell activé</span></td><td><span data-i18n="kind_static">statique</span></td><td><span class="query-wrapper"><span class="query-content">xp_cmdshell non supporté sous Linux (Msg 15392) — non applicable</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>AG-03</td><td><span data-i18n="ctl_AG-03_title">SYNCHRONOUS_COMMIT avec failover MANUAL</span></td><td><span data-i18n="kind_conditional">conditionnel</span></td><td><span class="query-wrapper"><span class="query-content">cluster_type_desc=NONE sur ag1 : bascule automatique inexistante par construction</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>AG-05</td><td><span data-i18n="ctl_AG-05_title">Aucun listener AG configuré</span></td><td><span data-i18n="kind_conditional">conditionnel</span></td><td><span class="query-wrapper"><span class="query-content">cluster_type_desc=NONE sur ag1 : aucun listener possible dans ce mode</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>PLAN-01</td><td><span data-i18n="ctl_PLAN-01_title">Key lookup sur une grosse table</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section plan_summary_top30 absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>PLAN-02</td><td><span data-i18n="ctl_PLAN-02_title">Spill tempdb sur un plan coûteux</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section plan_summary_top30 absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>PLAN-03</td><td><span data-i18n="ctl_PLAN-03_title">Conversion implicite affectant le plan</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section plan_summary_top30 absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>PLAN-04</td><td><span data-i18n="ctl_PLAN-04_title">Écart entre lignes estimées et réelles</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section plan_summary_top30 absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>STAT-01</td><td><span data-i18n="ctl_STAT-01_title">Histogramme fortement déséquilibré</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section stat_histograms absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
+<tr><td>STAT-02</td><td><span data-i18n="ctl_STAT-02_title">Statistiques périmées</span></td><td><span data-i18n="kind_family">famille absente</span></td><td><span class="query-wrapper"><span class="query-content">section stat_histograms absente de tous les stat_db_*.json</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></td></tr>
 </tbody></table>
 </section>
-<section><h2>5. Bases de données</h2>
-<table><thead><tr><th>Base</th><th>Taille (Mo)</th><th>Recovery model</th><th>AUTO_SHRINK</th><th>AUTO_CLOSE</th><th>PAGE_VERIFY</th><th>Tables</th><th>Index</th></tr></thead><tbody>
+<section id="s5"><h2><span data-i18n="s5_title">5. Bases de données</span></h2>
+<table><thead><tr><th><span data-i18n="th_db">Base</span></th><th><span data-i18n="th_size">Taille (Mo)</span></th><th><span data-i18n="th_recovery">Recovery model</span></th><th><span data-i18n="th_autoshrink">AUTO_SHRINK</span></th><th><span data-i18n="th_autoclose">AUTO_CLOSE</span></th><th><span data-i18n="th_pageverify">PAGE_VERIFY</span></th><th><span data-i18n="th_tables">Tables</span></th><th><span data-i18n="th_indexes">Index</span></th></tr></thead><tbody>
 <tr><td>agdb</td><td>16 (données 8 / log 8)</td><td>FULL</td><td>non</td><td>non</td><td>CHECKSUM</td><td>1</td><td>1</td></tr>
-<tr><td></td><td colspan="7"><span class="meta">Index agdb : PK__t__3213E83FD783F20B</span></td></tr>
+<tr><td></td><td colspan="7"><span class="meta"><span data-i18n="lbl_indexes_of">Index</span> agdb : <span class="query-wrapper"><span class="query-content">PK__t__3213E83FD783F20B</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></span></td></tr>
 <tr><td>blitz_bad_db</td><td>16 (données 8 / log 8)</td><td>SIMPLE</td><td>oui</td><td>oui</td><td>NONE</td><td>3</td><td>6</td></tr>
-<tr><td></td><td colspan="7"><span class="meta">Index blitz_bad_db : pk_guid_clustered, (heap), PK__table_re__3213E83F8E0B9431, ix_a, ix_a_b, ix_a_b_c</span></td></tr>
+<tr><td></td><td colspan="7"><span class="meta"><span data-i18n="lbl_indexes_of">Index</span> blitz_bad_db : <span class="query-wrapper"><span class="query-content">pk_guid_clustered, (heap), PK__table_re__3213E83F8E0B9431, ix_a, ix_a_b, ix_a_b_c</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></span></td></tr>
 <tr><td>blitz_pct_growth</td><td>16 (données 8 / log 8)</td><td>FULL</td><td>non</td><td>non</td><td>CHECKSUM</td><td>1</td><td>2</td></tr>
-<tr><td></td><td colspan="7"><span class="meta">Index blitz_pct_growth : PK__table_wi__3213E83F9E87B01D, ix_never_read</span></td></tr>
+<tr><td></td><td colspan="7"><span class="meta"><span data-i18n="lbl_indexes_of">Index</span> blitz_pct_growth : <span class="query-wrapper"><span class="query-content">PK__table_wi__3213E83F9E87B01D, ix_never_read</span><button class="copy-btn" type="button" title="Copier dans le presse-papiers"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg></button></span></span></td></tr>
 </tbody></table>
 </section>
-<section><h2>6. Attentes (wait stats)</h2>
+<section id="s6"><h2><span data-i18n="s6_title">6. Attentes (wait stats)</span></h2>
 <p>102 attente(s), 139976819 ms cumulés ; top 5 avec part du total.</p>
-<table><thead><tr><th>Attente</th><th>wait_time_ms</th><th>Part du total</th><th>Nature</th></tr></thead><tbody>
-<tr><td>SOS_WORK_DISPATCHER</td><td>118050653</td><td>84.3%</td><td>bénigne</td></tr>
-<tr><td>BROKER_TRANSMITTER</td><td>6391443</td><td>4.6%</td><td>bénigne</td></tr>
-<tr><td>VDI_CLIENT_OTHER</td><td>6240050</td><td>4.5%</td><td>non bénigne</td></tr>
-<tr><td>QDS_PERSIST_TASK_MAIN_LOOP_SLEEP</td><td>3180060</td><td>2.3%</td><td>non bénigne</td></tr>
-<tr><td>PWAIT_EXTENSIBILITY_CLEANUP_TASK</td><td>3060001</td><td>2.2%</td><td>non bénigne</td></tr>
+<table><thead><tr><th><span data-i18n="th_wait">Attente</span></th><th>wait_time_ms</th><th><span data-i18n="th_share">Part du total</span></th><th><span data-i18n="th_nature">Nature</span></th></tr></thead><tbody>
+<tr><td>SOS_WORK_DISPATCHER</td><td>118050653</td><td>84.3%</td><td><span data-i18n="nature_benign">bénigne</span></td></tr>
+<tr><td>BROKER_TRANSMITTER</td><td>6391443</td><td>4.6%</td><td><span data-i18n="nature_benign">bénigne</span></td></tr>
+<tr><td>VDI_CLIENT_OTHER</td><td>6240050</td><td>4.5%</td><td><span data-i18n="nature_nonbenign">non bénigne</span></td></tr>
+<tr><td>QDS_PERSIST_TASK_MAIN_LOOP_SLEEP</td><td>3180060</td><td>2.3%</td><td><span data-i18n="nature_nonbenign">non bénigne</span></td></tr>
+<tr><td>PWAIT_EXTENSIBILITY_CLEANUP_TASK</td><td>3060001</td><td>2.2%</td><td><span data-i18n="nature_nonbenign">non bénigne</span></td></tr>
 </tbody></table>
 </section>
-<section><h2>7. Mémoire (clerks hors buffer pool)</h2>
+<section id="s7"><h2><span data-i18n="s7_title">7. Mémoire (clerks hors buffer pool)</span></h2>
 <p>20 clerk(s) ; 187416 KB au total dont buffer pool 50592 KB et 136824 KB hors buffer pool.</p>
-<table><thead><tr><th>Clerk</th><th>Nom</th><th>pages_kb</th><th>Part hors buffer pool</th></tr></thead><tbody>
+<table><thead><tr><th><span data-i18n="th_clerk">Clerk</span></th><th><span data-i18n="th_name">Nom</span></th><th>pages_kb</th><th><span data-i18n="th_share_nbp">Part hors buffer pool</span></th></tr></thead><tbody>
 <tr><td>MEMORYCLERK_SOSNODE</td><td>SOS_Node</td><td>54376</td><td>39.7%</td></tr>
 <tr><td>CACHESTORE_PHDR</td><td>Bound Trees</td><td>14640</td><td>10.7%</td></tr>
 <tr><td>MEMORYCLERK_SQLSTORENG</td><td>Client-Default</td><td>13584</td><td>9.9%</td></tr>
@@ -289,40 +341,185 @@ footer{color:var(--muted);text-align:center;padding:18px;font-size:12px}
 <tr><td>MEMORYCLERK_SOSOS</td><td>SOSMemoryClerk</td><td>2624</td><td>1.9%</td></tr>
 </tbody></table>
 </section>
-<section><h2>8. Sauvegardes complètes</h2>
+<section id="s8"><h2><span data-i18n="s8_title">8. Sauvegardes complètes</span></h2>
 <p>Dernière sauvegarde complète par base ; seuil de fraîcheur 7 jours.</p>
-<table><thead><tr><th>Base</th><th>Dernière complète</th><th>Moins de 7 jours</th></tr></thead><tbody>
-<tr><td>agdb</td><td>2026-12-14T15:05:08</td><td>oui</td></tr>
-<tr><td>blitz_bad_db</td><td>—</td><td>aucune sauvegarde complète</td></tr>
-<tr><td>blitz_pct_growth</td><td>—</td><td>aucune sauvegarde complète</td></tr>
+<table><thead><tr><th><span data-i18n="th_db">Base</span></th><th><span data-i18n="th_last_full">Dernière complète</span></th><th><span data-i18n="th_recent7">Moins de 7 jours</span></th></tr></thead><tbody>
+<tr><td>agdb</td><td>2026-12-14T15:05:08</td><td><span data-i18n="yes">oui</span></td></tr>
+<tr><td>blitz_bad_db</td><td>—</td><td><span data-i18n="no_full_backup">aucune sauvegarde complète</span></td></tr>
+<tr><td>blitz_pct_growth</td><td>—</td><td><span data-i18n="no_full_backup">aucune sauvegarde complète</span></td></tr>
 </tbody></table>
 </section>
-<section><h2>9. Intégrité — pages suspectes</h2>
-<p>Aucune page suspecte mesurée.</p>
+<section id="s9"><h2><span data-i18n="s9_title">9. Intégrité — pages suspectes</span></h2>
+<p><span data-i18n="no_suspect">Aucune page suspecte mesurée.</span></p>
 </section>
-<section><h2>10. Agent — jobs en échec</h2>
-<p>1 job(s) ; 1 en échec ou jamais exécuté(s).</p>
-<table><thead><tr><th>Job</th><th>Dernier résultat</th></tr></thead><tbody>
+<section id="s10"><h2><span data-i18n="s10_title">10. Agent — jobs en échec</span></h2>
+<p>1 job(s) ; 1 <span data-i18n="agent_failed_suffix">en échec ou jamais exécuté(s).</span></p>
+<table><thead><tr><th><span data-i18n="th_job">Job</span></th><th><span data-i18n="th_last_result">Dernier résultat</span></th></tr></thead><tbody>
 <tr><td>blitz_failing_job</td><td>last_run_outcome=0</td></tr>
 </tbody></table>
 </section>
-<section><h2>11. Always On</h2>
+<section id="s11"><h2><span data-i18n="s11_title">11. Always On</span></h2>
 <p>1 availability group(s), 2 réplica(s), base(s) synchronisée(s) : agdb.</p>
-<table><thead><tr><th>AG</th><th>Type de cluster</th><th>Réplica</th><th>Rôle</th><th>Mode</th><th>Failover</th><th>Seed</th><th>Connexion</th><th>État</th></tr></thead><tbody>
+<table><thead><tr><th><span data-i18n="th_ag">AG</span></th><th><span data-i18n="th_cluster_type">Type de cluster</span></th><th><span data-i18n="th_replica">Réplica</span></th><th><span data-i18n="th_role">Rôle</span></th><th><span data-i18n="th_mode">Mode</span></th><th><span data-i18n="th_failover">Failover</span></th><th><span data-i18n="th_seed">Seed</span></th><th><span data-i18n="th_connection">Connexion</span></th><th><span data-i18n="th_state">État</span></th></tr></thead><tbody>
 <tr><td>ag1</td><td>none</td><td>msag1</td><td>PRIMARY</td><td>SYNCHRONOUS_COMMIT</td><td>MANUAL</td><td>AUTOMATIC</td><td>CONNECTED</td><td>ONLINE</td></tr>
 <tr><td>ag1</td><td>none</td><td>msag2</td><td>SECONDARY</td><td>SYNCHRONOUS_COMMIT</td><td>MANUAL</td><td>AUTOMATIC</td><td>CONNECTED</td><td>—</td></tr>
 </tbody></table>
-<h3>État des bases synchronisées</h3>
-<table><thead><tr><th>AG</th><th>Réplica</th><th>Base</th><th>Synchronisation</th><th>Santé</th><th>Suspendu</th></tr></thead><tbody>
+<h3><span data-i18n="hadr_sync_title">État des bases synchronisées</span></h3>
+<table><thead><tr><th><span data-i18n="th_ag">AG</span></th><th><span data-i18n="th_replica">Réplica</span></th><th><span data-i18n="th_db">Base</span></th><th><span data-i18n="th_sync">Synchronisation</span></th><th><span data-i18n="th_health">Santé</span></th><th><span data-i18n="th_suspended">Suspendu</span></th></tr></thead><tbody>
 <tr><td>ag1</td><td>msag1</td><td>agdb</td><td>SYNCHRONIZED</td><td>HEALTHY</td><td>non</td></tr>
 <tr><td>ag1</td><td>msag2</td><td>agdb</td><td>SYNCHRONIZED</td><td>HEALTHY</td><td>non</td></tr>
 </tbody></table>
 </section>
-<section><h2>12. Limites du rapport</h2><ul>
+<section id="s12"><h2><span data-i18n="s12_title">12. Plans et distribution</span></h2>
+<p><span data-i18n="plans_absent">Famille plans non mesurée :</span> section plan_summary_top30 absente de tous les stat_db_*.json. <span data-i18n="plans_absent_suffix">Les contrôles PLAN-* sont en NA famille.</span></p>
+<p><span data-i18n="histo_absent">Histogrammes non mesurés :</span> section stat_histograms absente de tous les stat_db_*.json. <span data-i18n="histo_absent_suffix">Les contrôles STAT-* sont en NA famille.</span></p>
+</section>
+<section id="s13"><h2><span data-i18n="s13_title">13. Limites du rapport</span></h2><ul>
 <li>Instantané ponctuel : aucune tendance historique (croissance, dérive de configuration, récurrence des incidents) n&#x27;est évaluée.</li>
 <li>Aucune connexion au serveur audité : le rapport reflète strictement les fichiers du bundle, sans requête SQL supplémentaire.</li>
 <li>Les données applicatives, le texte des requêtes et les journaux d&#x27;erreurs SQL Server ne sont pas collectés.</li>
 <li>Les tests de bascule, de restauration et de corruption ne sont pas exécutés ; les contrôles AG et sauvegarde décrivent l&#x27;état collecté.</li>
 </ul></section>
-</main><footer>msBlitzAudit — rapport généré hors-ligne depuis le bundle collecté · schéma 1.1</footer>
+</div>
+<button id="backToTop" onclick="scrollToTop()" title="Retour en haut"><svg viewBox="0 0 24 24" class="icon-svg icon-up"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+<div class="timestamp"><span data-i18n="timestamp_prefix">Généré le :</span> 2026-12-15T10:42:49+00:00</div>
+<footer><span data-i18n="footer_prefix">msBlitzAudit — rapport généré hors-ligne depuis le bundle collecté · schéma</span> 1.2</footer>
+<script>
+const translations = {"fr": {"page_title": "msBlitzAudit — Rapport d'audit SQL Server", "report_title": "Rapport d'audit SQL Server — msBlitzAudit", "header_instance": "Instance", "header_generated": "généré le", "nav_title": "Navigation rapide :", "toggle_query_short": "COURT / LONG", "back_to_top": "Retour en haut", "theme_light": "Mode clair", "theme_dark": "Mode sombre", "lang_switch": "EN", "lang_icon_title": "Basculer la langue", "theme_icon_title": "Basculer le thème", "toggle_query_title": "Replier ou déplier les blocs", "copy_title": "Copier dans le presse-papiers", "click_expand": "Cliquez pour voir le contenu complet", "nav_overview": "1. Instance auditée", "nav_summary": "2. Synthèse", "nav_findings": "3. Findings par axe", "nav_na": "4. Contrôles NA", "nav_databases": "5. Bases de données", "nav_waits": "6. Attentes", "nav_memory": "7. Mémoire", "nav_backups": "8. Sauvegardes", "nav_integrity": "9. Intégrité", "nav_agent": "10. Agent", "nav_hadr": "11. Always On", "nav_plans": "12. Plans et distribution", "nav_limits": "13. Limites du rapport", "s1_title": "1. Instance auditée", "s2_title": "2. Synthèse", "s3_title": "3. Findings par axe", "s4_title": "4. Contrôles non applicables (NA)", "s5_title": "5. Bases de données", "s6_title": "6. Attentes (wait stats)", "s7_title": "7. Mémoire (clerks hors buffer pool)", "s8_title": "8. Sauvegardes complètes", "s9_title": "9. Intégrité — pages suspectes", "s10_title": "10. Agent — jobs en échec", "s11_title": "11. Always On", "s12_title": "12. Plans et distribution", "s13_title": "13. Limites du rapport", "k_machine": "Machine", "k_version": "Version SQL Server", "k_edition": "Édition", "k_product_level": "Niveau produit / mise à jour", "k_collected": "Collecte (UTC)", "k_bundle": "Bundle", "k_fingerprint": "Empreinte SHA-256 du bundle", "k_integrity": "Intégrité SHA256SUMS", "val_ok": "vérifiée", "val_ko": "écart détecté", "anomalies_title": "Anomalies de validation", "card_pass": "Contrôles passés", "card_fail": "Contrôles en échec", "card_na": "NA statiques", "card_cna": "NA conditionnels", "card_fna": "NA famille absente", "score_by_axis": "Score par axe", "th_axis": "Axe", "th_pass": "Passés", "th_fail": "Échecs", "th_na": "NA", "th_score": "Score", "score_na": "Non applicable (aucun contrôle évalué sur cet axe)", "no_eval_axis": "Aucun contrôle évalué sur cet axe : tous les contrôles sont en NA motivé, voir la section 4.", "lbl_axis": "Axe", "lbl_severity": "gravité", "lbl_evidence": "Preuve", "lbl_recommendation": "Recommandation", "th_id": "ID", "th_title": "Titre", "th_type": "Type", "th_motivation": "Motivation", "no_na": "Aucun contrôle NA pour ce bundle.", "kind_conditional": "conditionnel", "kind_static": "statique", "kind_family": "famille absente", "no_db": "Aucune base cataloguée dans ce bundle.", "th_db": "Base", "th_size": "Taille (Mo)", "th_recovery": "Recovery model", "th_autoshrink": "AUTO_SHRINK", "th_autoclose": "AUTO_CLOSE", "th_pageverify": "PAGE_VERIFY", "th_tables": "Tables", "th_indexes": "Index", "lbl_indexes_of": "Index", "waits_absent": "Famille attentes non mesurée :", "no_waits": "Aucune attente mesurée dans ce bundle.", "th_wait": "Attente", "th_share": "Part du total", "th_nature": "Nature", "nature_benign": "bénigne", "nature_targeted": "ciblée (WAIT-02)", "nature_nonbenign": "non bénigne", "mem_absent": "Famille mémoire non mesurée :", "no_mem": "Aucune mémoire hors buffer pool mesurée.", "th_clerk": "Clerk", "th_name": "Nom", "th_share_nbp": "Part hors buffer pool", "backup_absent": "Famille sauvegardes non mesurée :", "no_backup_db": "Aucune base à vérifier dans ce bundle.", "th_last_full": "Dernière complète", "th_recent7": "Moins de 7 jours", "no_full_backup": "aucune sauvegarde complète", "yes": "oui", "no": "non", "integrity_absent": "Famille intégrité non mesurée :", "no_suspect": "Aucune page suspecte mesurée.", "th_db_id": "Base (id)", "th_file_id": "Fichier (id)", "th_page_id": "Page (id)", "th_event": "Événement", "th_errors": "Erreurs", "agent_absent": "Famille jobs SQL Agent non mesurée :", "agent_all_ok": "tous en succès au dernier run.", "agent_failed_suffix": "en échec ou jamais exécuté(s).", "th_job": "Job", "th_last_result": "Dernier résultat", "hadr_absent": "Aucune availability group mesurée :", "hadr_absent_suffix": "Les contrôles AG-* sont en NA conditionnel et ne sont pas comptés comme des échecs.", "th_ag": "AG", "th_cluster_type": "Type de cluster", "th_replica": "Réplica", "th_role": "Rôle", "th_mode": "Mode", "th_failover": "Failover", "th_seed": "Seed", "th_connection": "Connexion", "th_state": "État", "hadr_sync_title": "État des bases synchronisées", "th_sync": "Synchronisation", "th_health": "Santé", "th_suspended": "Suspendu", "plans_absent": "Famille plans non mesurée :", "plans_absent_suffix": "Les contrôles PLAN-* sont en NA famille.", "th_query_hash": "Query hash", "th_exec": "Exéc.", "th_cpu_ms": "CPU ms", "th_reads": "Lectures", "th_avg_rows": "Lignes moy.", "th_est_rows": "Estimation", "th_flags": "Indicateurs", "flag_keylookup": "key lookup", "flag_spill": "spill", "flag_conversion": "conversion", "flag_sort": "sort", "flag_hash": "hash", "flag_nested": "nested loops", "histo_absent": "Histogrammes non mesurés :", "histo_absent_suffix": "Les contrôles STAT-* sont en NA famille.", "th_table": "Table", "th_stats": "Statistique", "th_rows": "Lignes", "th_steps": "Pas", "th_maxeq": "Max eq.", "th_skew": "Déséquilibre", "th_mods": "Modifs", "th_topsteps": "Pas dominants", "footer_prefix": "msBlitzAudit — rapport généré hors-ligne depuis le bundle collecté · schéma", "timestamp_prefix": "Généré le :", "ctl_PERF-01_title": "MAXDOP = 0", "ctl_PERF-01_rec": "Fixer MAXDOP selon le nombre de cœurs et la charge ; ne pas laisser 0 par défaut.", "ctl_PERF-02_title": "cost threshold for parallelism = 5", "ctl_PERF-02_rec": "Relever le seuil de parallélisme au-delà de 5 pour éviter le parallélisme parasite.", "ctl_PERF-03_title": "optimize for ad hoc workloads = 0", "ctl_PERF-03_rec": "Activer optimize for ad hoc workloads pour limiter la pollution du cache de plans.", "ctl_PERF-04_title": "AUTO_SHRINK ON sur blitz_bad_db", "ctl_PERF-04_rec": "Désactiver AUTO_SHRINK sur la base et surveiller la croissance des fichiers.", "ctl_PERF-05_title": "AUTO_CLOSE ON sur blitz_bad_db", "ctl_PERF-05_rec": "Désactiver AUTO_CLOSE : la fermeture/réouverture dégrade le cache et les plans.", "ctl_PERF-06_title": "Table heap sans clé primaire (dbo.heap_no_pk)", "ctl_PERF-06_rec": "Créer une clé primaire clustering sur la table heap sans PK.", "ctl_PERF-07_title": "Index clustered sur colonne GUID (dbo.guid_clustered)", "ctl_PERF-07_rec": "Remplacer la PK clustered sur GUID NEWID() par une clé séquentielle ou un GUID séquentiel.", "ctl_PERF-08_title": "Index jamais lu mais écrit (ix_never_read)", "ctl_PERF-08_rec": "Supprimer ou fusionner l'index jamais lu qui ne génère que des écritures.", "ctl_PERF-09_title": "Fonction scalaire T-SQL (dbo.fn_scalar_bad)", "ctl_PERF-09_rec": "Réécrire la fonction scalaire en fonction inline ou en logique ensembliste.", "ctl_PERF-10_title": "Index redondant sur dbo.table_redundant_idx", "ctl_PERF-10_rec": "Supprimer l'index redondant dont les colonnes clés sont un préfixe d'un autre index.", "ctl_PERF-11_title": "Autogrowth en pourcentage (blitz_pct_growth)", "ctl_PERF-11_rec": "Remplacer l'autogrowth en pourcentage par une croissance fixe en Mo.", "ctl_PERF-12_title": "tempdb mono-fichier de données", "ctl_PERF-12_rec": "Créer plusieurs fichiers de données tempdb, de taille égale et à croissance fixe.", "ctl_WAIT-01_title": "Attente dominante non bénigne > 10 % du wait_time_ms total", "ctl_WAIT-01_rec": "Identifier la requête ou la charge responsable de l'attente dominante et la corriger.", "ctl_WAIT-02_title": "Attentes ciblées > 10 % du wait_time_ms total", "ctl_WAIT-02_rec": "Traiter en priorité les attentes I/O, log, parallélisme et verrous majoritaires.", "ctl_MEM-01_title": "Clerk hors buffer pool dominant ou MEMORYCLERK_SQL* anormal", "ctl_MEM-01_rec": "Revoir la consommation des clerks hors buffer pool et plafonner les clerks SQL anormaux.", "ctl_SEC-01_title": "Compte sa actif et non renommé", "ctl_SEC-01_rec": "Désactiver ou renommer le compte sa et utiliser une authentification nominative.", "ctl_SEC-02_title": "xp_cmdshell activé", "ctl_SEC-02_rec": "Désactiver xp_cmdshell ou restreindre son exécution aux seuls comptes nécessaires.", "ctl_SEC-03_title": "Cross-database ownership chaining activé", "ctl_SEC-03_rec": "Désactiver cross-database ownership chaining et gérer les permissions par base.", "ctl_SEC-04_title": "TRUSTWORTHY ON sur blitz_bad_db", "ctl_SEC-04_rec": "Repasser blitz_bad_db en TRUSTWORTHY OFF et vérifier les assemblies signées.", "ctl_SEC-05_title": "Linked server avec login mappé", "ctl_SEC-05_rec": "Retirer le mapping de login du linked server sauf besoin métier documenté.", "ctl_SEC-06_title": "Login SQL sans CHECK_POLICY (blitz_weak_login)", "ctl_SEC-06_rec": "Activer la politique de mot de passe et l'expiration sur le login concerné.", "ctl_SEC-07_title": "Aucun audit SQL Server configuré", "ctl_SEC-07_rec": "Configurer un audit SQL Server avec une cible persistante et une purge maîtrisée.", "ctl_STAB-01_title": "Base en SIMPLE sans sauvegarde (blitz_bad_db)", "ctl_STAB-01_rec": "Passer la base en FULL et mettre en place une sauvegarde complète et log régulière.", "ctl_STAB-02_title": "page_verify = NONE sur blitz_bad_db", "ctl_STAB-02_rec": "Activer PAGE_VERIFY CHECKSUM sur la base pour détecter la corruption.", "ctl_STAB-03_title": "Base sans sauvegarde complète de moins de 7 jours", "ctl_STAB-03_rec": "Planifier des sauvegardes complètes régulières (moins de 7 jours) pour chaque base.", "ctl_STAB-04_title": "Page suspecte détectée (msdb.dbo.suspect_pages)", "ctl_STAB-04_rec": "Investiguer les pages suspectes, restaurer depuis une sauvegarde saine et lancer DBCC CHECKDB.", "ctl_AGENT-01_title": "Job SQL Agent en échec ou jamais exécuté", "ctl_AGENT-01_rec": "Corriger le job SQL Agent en échec et vérifier la planification des jobs jamais exécutés.", "ctl_AG-01_title": "Réplica déconnecté ou non sain", "ctl_AG-01_rec": "Rétablir la connexion du réplica et investiguer tout état opérationnel NOT_HEALTHY.", "ctl_AG-02_title": "Base AG non synchronisée ou en mauvaise santé", "ctl_AG-02_rec": "Rétablir la synchronisation de la base AG et vérifier le réseau et les files de redo.", "ctl_AG-03_title": "SYNCHRONOUS_COMMIT avec failover MANUAL", "ctl_AG-03_rec": "Passer le failover en AUTOMATIC ou documenter l'absence de bascule automatique.", "ctl_AG-04_title": "Flux de synchronisation suspendu", "ctl_AG-04_rec": "Reprendre le flux suspendu et qualifier la cause (réseau, disque, quorum).", "ctl_AG-05_title": "Aucun listener AG configuré", "ctl_AG-05_rec": "Configurer un listener AG pour exposer une cible de connexion stable.", "ctl_AG-06_title": "SEEDING_MODE = MANUAL", "ctl_AG-06_rec": "Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.", "ctl_PLAN-01_title": "Key lookup sur une grosse table", "ctl_PLAN-01_rec": "Créer l'index couvrant manquant ou réduire les colonnes lues pour supprimer le key lookup.", "ctl_PLAN-02_title": "Spill tempdb sur un plan coûteux", "ctl_PLAN-02_rec": "Réduire le volume trié/haché, corriger les estimations ou ajuster le grant mémoire du plan.", "ctl_PLAN-03_title": "Conversion implicite affectant le plan", "ctl_PLAN-03_rec": "Aligner les types de la colonne et du paramètre pour supprimer la conversion implicite.", "ctl_PLAN-04_title": "Écart entre lignes estimées et réelles", "ctl_PLAN-04_rec": "Mettre à jour les statistiques et corriger la requête ou le prédicat pour améliorer l'estimation.", "ctl_STAT-01_title": "Histogramme fortement déséquilibré", "ctl_STAT-01_rec": "Mettre à jour les statistiques et envisager un index filtré ou une colonne dérivée pour les valeurs denses.", "ctl_STAT-02_title": "Statistiques périmées", "ctl_STAT-02_rec": "Mettre à jour les statistiques (UPDATE STATISTICS) et planifier leur maintenance automatique.", "axis_performance": "Performance", "axis_stability": "Stabilité", "axis_security": "Sécurité", "axis_availability": "Disponibilité"}, "en": {"page_title": "msBlitzAudit — SQL Server Audit Report", "report_title": "SQL Server Audit Report — msBlitzAudit", "header_instance": "Instance", "header_generated": "generated on", "nav_title": "Quick navigation:", "toggle_query_short": "SHORT / LONG", "back_to_top": "Back to top", "theme_light": "Light Mode", "theme_dark": "Dark Mode", "lang_switch": "FR", "lang_icon_title": "Switch language", "theme_icon_title": "Toggle theme", "toggle_query_title": "Collapse or expand blocks", "copy_title": "Copy to clipboard", "click_expand": "Click to see full content", "nav_overview": "1. Audited instance", "nav_summary": "2. Summary", "nav_findings": "3. Findings by axis", "nav_na": "4. NA controls", "nav_databases": "5. Databases", "nav_waits": "6. Waits", "nav_memory": "7. Memory", "nav_backups": "8. Backups", "nav_integrity": "9. Integrity", "nav_agent": "10. Agent", "nav_hadr": "11. Always On", "nav_plans": "12. Plans and distribution", "nav_limits": "13. Report limits", "s1_title": "1. Audited instance", "s2_title": "2. Summary", "s3_title": "3. Findings by axis", "s4_title": "4. Non-applicable controls (NA)", "s5_title": "5. Databases", "s6_title": "6. Waits (wait stats)", "s7_title": "7. Memory (non-buffer-pool clerks)", "s8_title": "8. Full backups", "s9_title": "9. Integrity — suspect pages", "s10_title": "10. Agent — failed jobs", "s11_title": "11. Always On", "s12_title": "12. Plans and distribution", "s13_title": "13. Report limits", "k_machine": "Machine", "k_version": "SQL Server version", "k_edition": "Edition", "k_product_level": "Product level / update level", "k_collected": "Collection (UTC)", "k_bundle": "Bundle", "k_fingerprint": "Bundle SHA-256 fingerprint", "k_integrity": "SHA256SUMS integrity", "val_ok": "verified", "val_ko": "mismatch detected", "anomalies_title": "Validation issues", "card_pass": "Passed controls", "card_fail": "Failed controls", "card_na": "Static NA", "card_cna": "Conditional NA", "card_fna": "Missing-family NA", "score_by_axis": "Score by axis", "th_axis": "Axis", "th_pass": "Passed", "th_fail": "Failed", "th_na": "NA", "th_score": "Score", "score_na": "Not applicable (no control evaluated on this axis)", "no_eval_axis": "No control evaluated on this axis: every control is a motivated NA, see section 4.", "lbl_axis": "Axis", "lbl_severity": "severity", "lbl_evidence": "Evidence", "lbl_recommendation": "Recommendation", "th_id": "ID", "th_title": "Title", "th_type": "Type", "th_motivation": "Motivation", "no_na": "No NA control for this bundle.", "kind_conditional": "conditional", "kind_static": "static", "kind_family": "missing family", "no_db": "No database catalogued in this bundle.", "th_db": "Database", "th_size": "Size (MB)", "th_recovery": "Recovery model", "th_autoshrink": "AUTO_SHRINK", "th_autoclose": "AUTO_CLOSE", "th_pageverify": "PAGE_VERIFY", "th_tables": "Tables", "th_indexes": "Indexes", "lbl_indexes_of": "Indexes", "waits_absent": "Wait family not measured:", "no_waits": "No wait measured in this bundle.", "th_wait": "Wait", "th_share": "Share of total", "th_nature": "Nature", "nature_benign": "benign", "nature_targeted": "targeted (WAIT-02)", "nature_nonbenign": "non-benign", "mem_absent": "Memory family not measured:", "no_mem": "No non-buffer-pool memory measured.", "th_clerk": "Clerk", "th_name": "Name", "th_share_nbp": "Share of non-buffer-pool", "backup_absent": "Backup family not measured:", "no_backup_db": "No database to check in this bundle.", "th_last_full": "Last full backup", "th_recent7": "Younger than 7 days", "no_full_backup": "no full backup", "yes": "yes", "no": "no", "integrity_absent": "Integrity family not measured:", "no_suspect": "No suspect page measured.", "th_db_id": "Database (id)", "th_file_id": "File (id)", "th_page_id": "Page (id)", "th_event": "Event", "th_errors": "Errors", "agent_absent": "SQL Agent jobs family not measured:", "agent_all_ok": "all successful at last run.", "agent_failed_suffix": "failed or never executed.", "th_job": "Job", "th_last_result": "Last result", "hadr_absent": "No availability group measured:", "hadr_absent_suffix": "AG-* controls are conditional NA and are not counted as failures.", "th_ag": "AG", "th_cluster_type": "Cluster type", "th_replica": "Replica", "th_role": "Role", "th_mode": "Mode", "th_failover": "Failover", "th_seed": "Seed", "th_connection": "Connection", "th_state": "State", "hadr_sync_title": "Synchronized databases state", "th_sync": "Synchronization", "th_health": "Health", "th_suspended": "Suspended", "plans_absent": "Plan family not measured:", "plans_absent_suffix": "PLAN-* controls are missing-family NA.", "th_query_hash": "Query hash", "th_exec": "Exec.", "th_cpu_ms": "CPU ms", "th_reads": "Reads", "th_avg_rows": "Avg rows", "th_est_rows": "Estimate", "th_flags": "Flags", "flag_keylookup": "key lookup", "flag_spill": "spill", "flag_conversion": "conversion", "flag_sort": "sort", "flag_hash": "hash", "flag_nested": "nested loops", "histo_absent": "Histograms not measured:", "histo_absent_suffix": "STAT-* controls are missing-family NA.", "th_table": "Table", "th_stats": "Statistic", "th_rows": "Rows", "th_steps": "Steps", "th_maxeq": "Max eq.", "th_skew": "Skew", "th_mods": "Mods", "th_topsteps": "Dominant steps", "footer_prefix": "msBlitzAudit — report generated offline from the collected bundle · schema", "timestamp_prefix": "Generated on:", "ctl_PERF-01_title": "MAXDOP = 0", "ctl_PERF-01_rec": "Set MAXDOP according to core count and workload; do not leave the default 0.", "ctl_PERF-02_title": "cost threshold for parallelism = 5", "ctl_PERF-02_rec": "Raise the parallelism threshold above 5 to avoid needless parallelism.", "ctl_PERF-03_title": "optimize for ad hoc workloads = 0", "ctl_PERF-03_rec": "Enable optimize for ad hoc workloads to limit plan-cache pollution.", "ctl_PERF-04_title": "AUTO_SHRINK ON on blitz_bad_db", "ctl_PERF-04_rec": "Disable AUTO_SHRINK on the database and monitor file growth.", "ctl_PERF-05_title": "AUTO_CLOSE ON on blitz_bad_db", "ctl_PERF-05_rec": "Disable AUTO_CLOSE: closing and reopening degrades the cache and plans.", "ctl_PERF-06_title": "Heap table without primary key (dbo.heap_no_pk)", "ctl_PERF-06_rec": "Create a clustered primary key on the heap table that has none.", "ctl_PERF-07_title": "Clustered index on a GUID column (dbo.guid_clustered)", "ctl_PERF-07_rec": "Replace the NEWID() clustered key with a sequential key or a sequential GUID.", "ctl_PERF-08_title": "Index never read but written (ix_never_read)", "ctl_PERF-08_rec": "Drop or merge the never-read index that only produces writes.", "ctl_PERF-09_title": "Scalar T-SQL function (dbo.fn_scalar_bad)", "ctl_PERF-09_rec": "Rewrite the scalar function as an inline function or set-based logic.", "ctl_PERF-10_title": "Redundant index on dbo.table_redundant_idx", "ctl_PERF-10_rec": "Drop the redundant index whose key columns are a prefix of another index.", "ctl_PERF-11_title": "Percentage-based autogrowth (blitz_pct_growth)", "ctl_PERF-11_rec": "Replace percentage autogrowth with a fixed growth size in MB.", "ctl_PERF-12_title": "tempdb with a single data file", "ctl_PERF-12_rec": "Create several tempdb data files of equal size with fixed growth.", "ctl_WAIT-01_title": "Dominant non-benign wait > 10% of total wait_time_ms", "ctl_WAIT-01_rec": "Identify the query or workload behind the dominant wait and fix it.", "ctl_WAIT-02_title": "Targeted waits > 10% of total wait_time_ms", "ctl_WAIT-02_rec": "Address the dominant I/O, log, parallelism and lock waits first.", "ctl_MEM-01_title": "Dominant non-buffer-pool clerk or abnormal MEMORYCLERK_SQL*", "ctl_MEM-01_rec": "Review non-buffer-pool clerk consumption and cap abnormal SQL clerks.", "ctl_SEC-01_title": "Active and unrenamed sa account", "ctl_SEC-01_rec": "Disable or rename the sa account and use named authentication.", "ctl_SEC-02_title": "xp_cmdshell enabled", "ctl_SEC-02_rec": "Disable xp_cmdshell or restrict its execution to the necessary accounts.", "ctl_SEC-03_title": "Cross-database ownership chaining enabled", "ctl_SEC-03_rec": "Disable cross-database ownership chaining and manage permissions per database.", "ctl_SEC-04_title": "TRUSTWORTHY ON on blitz_bad_db", "ctl_SEC-04_rec": "Set blitz_bad_db back to TRUSTWORTHY OFF and check signed assemblies.", "ctl_SEC-05_title": "Linked server with a mapped login", "ctl_SEC-05_rec": "Remove the linked-server login mapping unless a documented business need exists.", "ctl_SEC-06_title": "SQL login without CHECK_POLICY (blitz_weak_login)", "ctl_SEC-06_rec": "Enable password policy and expiration on the affected login.", "ctl_SEC-07_title": "No SQL Server audit configured", "ctl_SEC-07_rec": "Configure a SQL Server audit with a persistent target and controlled purge.", "ctl_STAB-01_title": "Database in SIMPLE with no backup (blitz_bad_db)", "ctl_STAB-01_rec": "Switch the database to FULL and set up regular full and log backups.", "ctl_STAB-02_title": "page_verify = NONE on blitz_bad_db", "ctl_STAB-02_rec": "Enable PAGE_VERIFY CHECKSUM on the database to detect corruption.", "ctl_STAB-03_title": "Database with no full backup younger than 7 days", "ctl_STAB-03_rec": "Schedule regular full backups (younger than 7 days) for every database.", "ctl_STAB-04_title": "Suspect page detected (msdb.dbo.suspect_pages)", "ctl_STAB-04_rec": "Investigate suspect pages, restore from a healthy backup and run DBCC CHECKDB.", "ctl_AGENT-01_title": "SQL Agent job failed or never executed", "ctl_AGENT-01_rec": "Fix the failed SQL Agent job and check the schedule of never-run jobs.", "ctl_AG-01_title": "Replica disconnected or unhealthy", "ctl_AG-01_rec": "Restore the replica connection and investigate any NOT_HEALTHY operational state.", "ctl_AG-02_title": "AG database not synchronized or unhealthy", "ctl_AG-02_rec": "Restore AG database synchronization and check the network and redo queues.", "ctl_AG-03_title": "SYNCHRONOUS_COMMIT with MANUAL failover", "ctl_AG-03_rec": "Switch failover to AUTOMATIC or document the absence of automatic failover.", "ctl_AG-04_title": "Synchronization flow suspended", "ctl_AG-04_rec": "Resume the suspended flow and qualify the cause (network, disk, quorum).", "ctl_AG-05_title": "No AG listener configured", "ctl_AG-05_rec": "Configure an AG listener to expose a stable connection target.", "ctl_AG-06_title": "SEEDING_MODE = MANUAL", "ctl_AG-06_rec": "Qualify manual seeding: schedule backup/restore or enable automatic seeding.", "ctl_PLAN-01_title": "Key lookup on a large table", "ctl_PLAN-01_rec": "Add the missing covering index or reduce the columns read to drop the key lookup.", "ctl_PLAN-02_title": "tempdb spill on a costly plan", "ctl_PLAN-02_rec": "Reduce the sorted/hashed volume, fix estimates or adjust the plan memory grant.", "ctl_PLAN-03_title": "Implicit conversion affecting the plan", "ctl_PLAN-03_rec": "Align the column and parameter types to remove the implicit conversion.", "ctl_PLAN-04_title": "Gap between estimated and actual rows", "ctl_PLAN-04_rec": "Update statistics and fix the query or predicate to improve the estimate.", "ctl_STAT-01_title": "Strongly skewed histogram", "ctl_STAT-01_rec": "Update statistics and consider a filtered index or computed column for dense values.", "ctl_STAT-02_title": "Stale statistics", "ctl_STAT-02_rec": "Update statistics (UPDATE STATISTICS) and schedule their automatic maintenance.", "axis_performance": "Performance", "axis_stability": "Stability", "axis_security": "Security", "axis_availability": "Availability"}};
+const STORAGE_KEY_LANG = "msblitz_lang";
+const STORAGE_KEY_THEME = "msblitz_theme";
+let currentLang = "fr";
+
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeSet(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) { /* repli silencieux */ }
+}
+
+function applyTheme(isLight, persist) {
+  document.body.classList.toggle("light-mode", isLight);
+  const icon = document.getElementById("theme-icon");
+  const text = document.getElementById("theme-text");
+  if (icon) {
+    icon.innerHTML = isLight
+      ? '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>'
+      : '<svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>';
+  }
+  if (text) {
+    text.textContent = isLight
+      ? (translations[currentLang]["theme_dark"] || "Mode sombre")
+      : (translations[currentLang]["theme_light"] || "Mode clair");
+  }
+  if (persist) safeSet(STORAGE_KEY_THEME, isLight ? "light" : "dark");
+}
+
+function toggleTheme() {
+  applyTheme(!document.body.classList.contains("light-mode"), true);
+}
+
+function toggleQueries() {
+  const anyExpanded = !!document.querySelector(".query-content.expanded");
+  document.querySelectorAll(".query-content").forEach(function (el) {
+    if (anyExpanded) el.classList.remove("expanded");
+    else el.classList.add("expanded");
+  });
+}
+
+function updateUI() {
+  document.querySelectorAll("[data-i18n]").forEach(function (el) {
+    const key = el.getAttribute("data-i18n");
+    if (translations[currentLang][key] !== undefined) {
+      el.innerHTML = translations[currentLang][key];
+    }
+  });
+  const langText = document.getElementById("lang-text");
+  if (langText) langText.textContent = translations[currentLang]["lang_switch"] || (currentLang === "fr" ? "EN" : "FR");
+  const qBtn = document.getElementById("query-toggle-text");
+  if (qBtn) qBtn.textContent = translations[currentLang]["toggle_query_short"] || "COURT / LONG";
+  const backBtn = document.getElementById("backToTop");
+  if (backBtn) backBtn.title = translations[currentLang]["back_to_top"] || "Retour en haut";
+  document.querySelectorAll(".query-wrapper").forEach(function (w) {
+    w.title = translations[currentLang]["click_expand"] || "";
+    const btn = w.querySelector(".copy-btn");
+    if (btn) btn.title = translations[currentLang]["copy_title"] || "";
+  });
+  applyTheme(document.body.classList.contains("light-mode"), false);
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === "fr" ? "en" : "fr";
+  safeSet(STORAGE_KEY_LANG, currentLang);
+  updateUI();
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function copyToClipboard(event, btn) {
+  event.stopPropagation();
+  const wrapper = btn.closest(".query-wrapper");
+  const content = wrapper ? wrapper.querySelector(".query-content") : null;
+  const text = content ? content.textContent : "";
+  const done = function () {
+    const original = btn.innerHTML;
+    btn.classList.add("copied");
+    btn.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24" style="stroke:#fff"><path d="M20 6L9 17l-5-5"></path></svg>';
+    setTimeout(function () {
+      btn.classList.remove("copied");
+      btn.innerHTML = original;
+    }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text, done); });
+  } else {
+    legacyCopy(text, done);
+  }
+}
+
+function legacyCopy(text, done) {
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    document.body.removeChild(area);
+    done();
+  } catch (e) { /* copie non supportée : silencieux */ }
+}
+
+window.addEventListener("scroll", function () {
+  const btn = document.getElementById("backToTop");
+  if (!btn) return;
+  const pos = window.pageYOffset || document.documentElement.scrollTop || 0;
+  btn.style.display = pos > 500 ? "flex" : "none";
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+  const savedLang = safeGet(STORAGE_KEY_LANG);
+  if (savedLang === "en" || savedLang === "fr") currentLang = savedLang;
+  const savedTheme = safeGet(STORAGE_KEY_THEME);
+  applyTheme(savedTheme === "light", false);
+
+  document.querySelectorAll(".query-wrapper").forEach(function (wrapper) {
+    const content = wrapper.querySelector(".query-content");
+    const btn = wrapper.querySelector(".copy-btn");
+    if (content) {
+      content.addEventListener("click", function () {
+        content.classList.toggle("expanded");
+      });
+    }
+    if (btn) {
+      btn.addEventListener("click", function (event) {
+        copyToClipboard(event, btn);
+      });
+    }
+  });
+  updateUI();
+});
+</script>
 </body></html>
