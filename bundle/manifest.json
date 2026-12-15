@@ -1,0 +1,125 @@
+{
+  "msblitz_version": "1.0.0",
+  "mssql_version": "16.0.4335.5",
+  "collected_at_utc": "2026-12-14T15:57:18.951440+00:00",
+  "databases": [
+    "agdb",
+    "blitz_bad_db",
+    "blitz_pct_growth"
+  ],
+  "files": [
+    {
+      "name": "catalog_db_agdb.json",
+      "size_bytes": 2008
+    },
+    {
+      "name": "catalog_db_blitz_bad_db.json",
+      "size_bytes": 5131
+    },
+    {
+      "name": "catalog_db_blitz_pct_growth.json",
+      "size_bytes": 2652
+    },
+    {
+      "name": "stat_db_agdb.json",
+      "size_bytes": 17165
+    },
+    {
+      "name": "stat_db_blitz_bad_db.json",
+      "size_bytes": 18261
+    },
+    {
+      "name": "stat_db_blitz_pct_growth.json",
+      "size_bytes": 17657
+    },
+    {
+      "name": "hadr/ag_topology.json",
+      "size_bytes": 1232
+    },
+    {
+      "name": "hadr/mirroring.json",
+      "size_bytes": 2
+    },
+    {
+      "name": "hadr/replica_states.json",
+      "size_bytes": 900
+    },
+    {
+      "name": "backup/backupset.json",
+      "size_bytes": 293
+    },
+    {
+      "name": "backup/integrity.json",
+      "size_bytes": 2
+    },
+    {
+      "name": "agent/jobs.json",
+      "size_bytes": 314
+    },
+    {
+      "name": "instance/assemblies.json",
+      "size_bytes": 134
+    },
+    {
+      "name": "instance/blocking_snapshot.json",
+      "size_bytes": 4865
+    },
+    {
+      "name": "instance/configurations.json",
+      "size_bytes": 15233
+    },
+    {
+      "name": "instance/linked_servers.json",
+      "size_bytes": 196
+    },
+    {
+      "name": "instance/memory_clerks.json",
+      "size_bytes": 1448
+    },
+    {
+      "name": "instance/meta_instance.json",
+      "size_bytes": 279
+    },
+    {
+      "name": "instance/perf_counters_key.json",
+      "size_bytes": 5040
+    },
+    {
+      "name": "instance/resource_governor_config.json",
+      "size_bytes": 47
+    },
+    {
+      "name": "instance/resource_governor_pools.json",
+      "size_bytes": 497
+    },
+    {
+      "name": "instance/server_audits.json",
+      "size_bytes": 2
+    },
+    {
+      "name": "instance/server_principals.json",
+      "size_bytes": 3540
+    },
+    {
+      "name": "instance/server_roles.json",
+      "size_bytes": 267
+    },
+    {
+      "name": "instance/sys_info.json",
+      "size_bytes": 196
+    },
+    {
+      "name": "instance/tempdb_files.json",
+      "size_bytes": 579
+    },
+    {
+      "name": "instance/trace_flags.json",
+      "size_bytes": 2
+    },
+    {
+      "name": "instance/wait_stats.json",
+      "size_bytes": 13226
+    }
+  ],
+  "schema_version": "1"
+}

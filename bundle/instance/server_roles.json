@@ -1,0 +1,1 @@
+[{"role_name":"sysadmin","member_name":"BUILTIN\\Administrators","member_type":"WINDOWS_GROUP"},{"role_name":"sysadmin","member_name":"NT AUTHORITY\\NETWORK SERVICE","member_type":"WINDOWS_LOGIN"},{"role_name":"sysadmin","member_name":"sa","member_type":"SQL_LOGIN"}]

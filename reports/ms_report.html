@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>msBlitzAudit — Rapport d'audit SQL Server</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fb;--card:#fff;--ink:#1c2230;--muted:#5a6478;--line:#dbe1ec;--pass:#1f7a4d;--passbg:#e5f5ec;--fail:#b3261e;--failbg:#fbe9e7;--na:#6b5b12;--nabg:#faf3d5;--accent:#1f4e79}
+@media (prefers-color-scheme:dark){:root{--bg:#11151c;--card:#1a2029;--ink:#e8edf5;--muted:#a5b0c2;--line:#2c3644;--pass:#63d29b;--passbg:#123526;--fail:#ff8a80;--failbg:#3a1916;--na:#e8cf6b;--nabg:#332c12;--accent:#8ab4e8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:linear-gradient(135deg,#1f4e79,#2c6e9b);color:#fff;padding:28px 24px}
+header h1{margin:0 0 6px;font-size:24px}
+header p{margin:0;opacity:.9}
+main{max-width:1180px;margin:0 auto;padding:24px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}
+h2{margin:0 0 14px;font-size:18px;color:var(--accent)}
+h3{margin:18px 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kv div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kv span{display:block;color:var(--muted);font-size:12px}
+.kv strong{display:block;margin-top:3px;word-break:break-word}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{border-radius:10px;padding:14px;border:1px solid var(--line);background:var(--bg)}
+.card b{display:block;font-size:26px;line-height:1.1}
+.card span{color:var(--muted);font-size:12px}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700}
+.pass{color:var(--pass);background:var(--passbg)}
+.fail{color:var(--fail);background:var(--failbg)}
+.na{color:var(--na);background:var(--nabg)}
+.finding{border-left:4px solid var(--line);padding:10px 14px;margin:10px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.finding.pass{border-left-color:var(--pass)}
+.finding.fail{border-left-color:var(--fail)}
+.finding h3{margin:0 0 4px}
+.meta{color:var(--muted);font-size:12px;margin:0 0 6px}
+.evidence{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;word-break:break-word}
+ul{margin:8px 0;padding-left:20px}
+footer{color:var(--muted);text-align:center;padding:18px;font-size:12px}
+</style></head><body>
+<header>
+<h1>Rapport d'audit SQL Server — msBlitzAudit</h1>
+<p>Instance msag1 · généré le 2026-12-15T09:33:33+00:00</p>
+</header><main>
+<section><h2>1. Instance auditée</h2><div class="kv">
+<div><span>Machine</span><strong>msag1</strong></div>
+<div><span>Version SQL Server</span><strong>16.0.4335.5</strong></div>
+<div><span>Édition</span><strong>Developer Edition (64-bit)</strong></div>
+<div><span>Niveau produit / mise à jour</span><strong>RTM / CU28</strong></div>
+<div><span>Collecte (UTC)</span><strong>2026-12-14T15:57:18.951440+00:00</strong></div>
+<div><span>Bundle</span><strong>/root/work/msblitz/examples/bundle</strong></div>
+<div><span>Empreinte SHA-256 du bundle</span><strong>6899f779717dc54197cbdb6e43fa1d0caaf36ebe34e9138f9e778f4627c9df7e</strong></div>
+<div><span>Intégrité SHA256SUMS</span><strong>vérifiée</strong></div>
+</div>
+</section>
+<section><h2>2. Synthèse</h2>
+<div class="cards">
+<div class="card"><b class="pass">29</b><span>Contrôles passés</span></div>
+<div class="card"><b class="fail">0</b><span>Contrôles en échec</span></div>
+<div class="card"><b class="na">2</b><span>NA statiques</span></div>
+<div class="card"><b class="na">2</b><span>NA conditionnels</span></div>
+</div><h3>Score par axe</h3>
+<table><thead><tr><th>Axe</th><th>Passés</th><th>Échecs</th><th>NA</th><th>Score</th></tr></thead><tbody>
+<tr><td>Performance</td><td>14</td><td>0</td><td>1</td><td>100.0%</td></tr>
+<tr><td>Stabilité</td><td>5</td><td>0</td><td>0</td><td>100.0%</td></tr>
+<tr><td>Sécurité</td><td>6</td><td>0</td><td>1</td><td>100.0%</td></tr>
+<tr><td>Disponibilité</td><td>4</td><td>0</td><td>2</td><td>100.0%</td></tr>
+</tbody></table></section>
+<section><h2>3. Findings par axe</h2>
+<h3>Performance</h3>
+<div class="finding pass">
+<h3>PERF-01 — MAXDOP = 0 <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 97 configuration(s) ; attendu max degree of parallelism value_in_use=0</p>
+<p>Recommandation : Fixer MAXDOP selon le nombre de cœurs et la charge ; ne pas laisser 0 par défaut.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-02 — cost threshold for parallelism = 5 <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 97 configuration(s) ; attendu cost threshold for parallelism value_in_use=5</p>
+<p>Recommandation : Relever le seuil de parallélisme au-delà de 5 pour éviter le parallélisme parasite.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-03 — optimize for ad hoc workloads = 0 <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 97 configuration(s) ; attendu optimize for ad hoc workloads value_in_use=0</p>
+<p>Recommandation : Activer optimize for ad hoc workloads pour limiter la pollution du cache de plans.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-04 — AUTO_SHRINK ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_auto_shrink_on=true</p>
+<p>Recommandation : Désactiver AUTO_SHRINK sur la base et surveiller la croissance des fichiers.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-05 — AUTO_CLOSE ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_auto_close_on=true</p>
+<p>Recommandation : Désactiver AUTO_CLOSE : la fermeture/réouverture dégrade le cache et les plans.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-06 — Table heap sans clé primaire (dbo.heap_no_pk) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu heap_no_pk is_heap=true no_pk=true</p>
+<p>Recommandation : Créer une clé primaire clustering sur la table heap sans PK.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-07 — Index clustered sur colonne GUID (dbo.guid_clustered) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu guid_clustered clustered_on_guid=true</p>
+<p>Recommandation : Remplacer la PK clustered sur GUID NEWID() par une clé séquentielle ou un GUID séquentiel.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-08 — Index jamais lu mais écrit (ix_never_read) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité LOW</p>
+<p class="evidence">Preuve : 3 statistique(s) ; attendu ix_never_read is_write_only_index=true</p>
+<p>Recommandation : Supprimer ou fusionner l&#x27;index jamais lu qui ne génère que des écritures.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-09 — Fonction scalaire T-SQL (dbo.fn_scalar_bad) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu fn_scalar_bad présent</p>
+<p>Recommandation : Réécrire la fonction scalaire en fonction inline ou en logique ensembliste.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-10 — Index redondant sur dbo.table_redundant_idx <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité LOW</p>
+<p class="evidence">Preuve : 3 statistique(s) ; attendu redundant_indexes sur table_redundant_idx</p>
+<p>Recommandation : Supprimer l&#x27;index redondant dont les colonnes clés sont un préfixe d&#x27;un autre index.</p>
+</div>
+<div class="finding pass">
+<h3>PERF-11 — Autogrowth en pourcentage (blitz_pct_growth) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 3 statistique(s) ; attendu is_percent_growth=true</p>
+<p>Recommandation : Remplacer l&#x27;autogrowth en pourcentage par une croissance fixe en Mo.</p>
+</div>
+<div class="finding pass">
+<h3>WAIT-01 — Attente dominante non bénigne &gt; 10 % du wait_time_ms total <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 102 attentes ; dominante non bénigne VDI_CLIENT_OTHER=6240050 ms (4.5%) ; seuil 10%</p>
+<p>Recommandation : Identifier la requête ou la charge responsable de l&#x27;attente dominante et la corriger.</p>
+</div>
+<div class="finding pass">
+<h3>WAIT-02 — Attentes ciblées &gt; 10 % du wait_time_ms total <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : ciblées=11701 ms (0.0%) sur 139976819 ms ; seuil 10% ; top: LCK_M_U=4553ms, PAGEIOLATCH_SH=2354ms, WRITELOG=1978ms</p>
+<p>Recommandation : Traiter en priorité les attentes I/O, log, parallélisme et verrous majoritaires.</p>
+</div>
+<div class="finding pass">
+<h3>MEM-01 — Clerk hors buffer pool dominant ou MEMORYCLERK_SQL* anormal <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Performance · gravité MED</p>
+<p class="evidence">Preuve : 20 clerks ; hors buffer pool 136824 KB ; premier=MEMORYCLERK_SOSNODE 39.7% ; premier SQL=MEMORYCLERK_SQLSTORENG 9.9%</p>
+<p>Recommandation : Revoir la consommation des clerks hors buffer pool et plafonner les clerks SQL anormaux.</p>
+</div>
+<h3>Stabilité</h3>
+<div class="finding pass">
+<h3>STAB-01 — Base en SIMPLE sans sauvegarde (blitz_bad_db) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Stabilité · gravité HIGH</p>
+<p class="evidence">Preuve : blitz_bad_db SIMPLE=True, sauvegarde absente=True (sources catalog_db_*.json + backup/backupset.json)</p>
+<p>Recommandation : Passer la base en FULL et mettre en place une sauvegarde complète et log régulière.</p>
+</div>
+<div class="finding pass">
+<h3>STAB-02 — page_verify = NONE sur blitz_bad_db <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Stabilité · gravité HIGH</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db page_verify_option_desc=NONE</p>
+<p>Recommandation : Activer PAGE_VERIFY CHECKSUM sur la base pour détecter la corruption.</p>
+</div>
+<div class="finding pass">
+<h3>STAB-03 — Base sans sauvegarde complète de moins de 7 jours <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Stabilité · gravité HIGH</p>
+<p class="evidence">Preuve : 2 ligne(s) backupset ; blitz_bad_db=aucune sauvegarde complète; blitz_pct_growth=aucune sauvegarde complète</p>
+<p>Recommandation : Planifier des sauvegardes complètes régulières (moins de 7 jours) pour chaque base.</p>
+</div>
+<div class="finding pass">
+<h3>STAB-04 — Page suspecte détectée (msdb.dbo.suspect_pages) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Stabilité · gravité HIGH</p>
+<p class="evidence">Preuve : 0 page suspecte mesurée (famille vide ou aucune ligne)</p>
+<p>Recommandation : Investiguer les pages suspectes, restaurer depuis une sauvegarde saine et lancer DBCC CHECKDB.</p>
+</div>
+<div class="finding pass">
+<h3>AGENT-01 — Job SQL Agent en échec ou jamais exécuté <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Stabilité · gravité MED</p>
+<p class="evidence">Preuve : 1 job(s) ; blitz_failing_job=last_run_outcome=0</p>
+<p>Recommandation : Corriger le job SQL Agent en échec et vérifier la planification des jobs jamais exécutés.</p>
+</div>
+<h3>Sécurité</h3>
+<div class="finding pass">
+<h3>SEC-01 — Compte sa actif et non renommé <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité HIGH</p>
+<p class="evidence">Preuve : 33 principal(aux) ; attendu name=sa is_disabled=false</p>
+<p>Recommandation : Désactiver ou renommer le compte sa et utiliser une authentification nominative.</p>
+</div>
+<div class="finding pass">
+<h3>SEC-03 — Cross-database ownership chaining activé <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité MED</p>
+<p class="evidence">Preuve : 97 configuration(s) ; attendu cross db ownership chaining value_in_use=1</p>
+<p>Recommandation : Désactiver cross-database ownership chaining et gérer les permissions par base.</p>
+</div>
+<div class="finding pass">
+<h3>SEC-04 — TRUSTWORTHY ON sur blitz_bad_db <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité HIGH</p>
+<p class="evidence">Preuve : 3 catalogue(s) ; attendu blitz_bad_db is_trustworthy_on=true</p>
+<p>Recommandation : Repasser blitz_bad_db en TRUSTWORTHY OFF et vérifier les assemblies signées.</p>
+</div>
+<div class="finding pass">
+<h3>SEC-05 — Linked server avec login mappé <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité MED</p>
+<p class="evidence">Preuve : 1 linked server(s) ; attendu has_login_mapping=true</p>
+<p>Recommandation : Retirer le mapping de login du linked server sauf besoin métier documenté.</p>
+</div>
+<div class="finding pass">
+<h3>SEC-06 — Login SQL sans CHECK_POLICY (blitz_weak_login) <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité MED</p>
+<p class="evidence">Preuve : 33 principal(aux) ; attendu blitz_weak_login is_policy_checked=false</p>
+<p>Recommandation : Activer la politique de mot de passe et l&#x27;expiration sur le login concerné.</p>
+</div>
+<div class="finding pass">
+<h3>SEC-07 — Aucun audit SQL Server configuré <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Sécurité · gravité MED</p>
+<p class="evidence">Preuve : 0 audit(s) ; attendu liste vide</p>
+<p>Recommandation : Configurer un audit SQL Server avec une cible persistante et une purge maîtrisée.</p>
+</div>
+<h3>Disponibilité</h3>
+<div class="finding pass">
+<h3>AG-01 — Réplica déconnecté ou non sain <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Disponibilité · gravité HIGH</p>
+<p class="evidence">Preuve : aucun réplica déconnecté / NOT_HEALTHY (un état NULL est toléré)</p>
+<p>Recommandation : Rétablir la connexion du réplica et investiguer tout état opérationnel NOT_HEALTHY.</p>
+</div>
+<div class="finding pass">
+<h3>AG-02 — Base AG non synchronisée ou en mauvaise santé <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Disponibilité · gravité HIGH</p>
+<p class="evidence">Preuve : 2 état(s) de base ; aucun NOT SYNCHRONIZING / NOT_HEALTHY</p>
+<p>Recommandation : Rétablir la synchronisation de la base AG et vérifier le réseau et les files de redo.</p>
+</div>
+<div class="finding pass">
+<h3>AG-04 — Flux de synchronisation suspendu <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Disponibilité · gravité HIGH</p>
+<p class="evidence">Preuve : 2 état(s) de base ; aucun flux suspendu</p>
+<p>Recommandation : Reprendre le flux suspendu et qualifier la cause (réseau, disque, quorum).</p>
+</div>
+<div class="finding pass">
+<h3>AG-06 — SEEDING_MODE = MANUAL <span class="badge pass">PASS</span></h3>
+<p class="meta">Axe Disponibilité · gravité LOW</p>
+<p class="evidence">Preuve : aucun réplica en seed MANUAL</p>
+<p>Recommandation : Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.</p>
+</div>
+</section>
+<section><h2>4. Contrôles non applicables (NA)</h2>
+<table><thead><tr><th>ID</th><th>Titre</th><th>Type</th><th>Motivation</th></tr></thead><tbody>
+<tr><td>PERF-12</td><td>tempdb mono-fichier de données</td><td>statique</td><td>tempdb mono-fichier — conteneur Linux mono-instance : tempdb 2 fichiers, non représentatif</td></tr>
+<tr><td>SEC-02</td><td>xp_cmdshell activé</td><td>statique</td><td>xp_cmdshell non supporté sous Linux (Msg 15392) — non applicable</td></tr>
+<tr><td>AG-03</td><td>SYNCHRONOUS_COMMIT avec failover MANUAL</td><td>conditionnel</td><td>cluster_type_desc=NONE sur ag1 : bascule automatique inexistante par construction</td></tr>
+<tr><td>AG-05</td><td>Aucun listener AG configuré</td><td>conditionnel</td><td>cluster_type_desc=NONE sur ag1 : aucun listener possible dans ce mode</td></tr>
+</tbody></table>
+</section>
+<section><h2>5. Bases de données</h2>
+<table><thead><tr><th>Base</th><th>Taille (Mo)</th><th>Recovery model</th><th>AUTO_SHRINK</th><th>AUTO_CLOSE</th><th>PAGE_VERIFY</th><th>Tables</th><th>Index</th></tr></thead><tbody>
+<tr><td>agdb</td><td>16 (données 8 / log 8)</td><td>FULL</td><td>non</td><td>non</td><td>CHECKSUM</td><td>1</td><td>1</td></tr>
+<tr><td></td><td colspan="7"><span class="meta">Index agdb : PK__t__3213E83FD783F20B</span></td></tr>
+<tr><td>blitz_bad_db</td><td>16 (données 8 / log 8)</td><td>SIMPLE</td><td>oui</td><td>oui</td><td>NONE</td><td>3</td><td>6</td></tr>
+<tr><td></td><td colspan="7"><span class="meta">Index blitz_bad_db : pk_guid_clustered, (heap), PK__table_re__3213E83F8E0B9431, ix_a, ix_a_b, ix_a_b_c</span></td></tr>
+<tr><td>blitz_pct_growth</td><td>16 (données 8 / log 8)</td><td>FULL</td><td>non</td><td>non</td><td>CHECKSUM</td><td>1</td><td>2</td></tr>
+<tr><td></td><td colspan="7"><span class="meta">Index blitz_pct_growth : PK__table_wi__3213E83F9E87B01D, ix_never_read</span></td></tr>
+</tbody></table>
+</section>
+<section><h2>6. Attentes (wait stats)</h2>
+<p>102 attente(s), 139976819 ms cumulés ; top 5 avec part du total.</p>
+<table><thead><tr><th>Attente</th><th>wait_time_ms</th><th>Part du total</th><th>Nature</th></tr></thead><tbody>
+<tr><td>SOS_WORK_DISPATCHER</td><td>118050653</td><td>84.3%</td><td>bénigne</td></tr>
+<tr><td>BROKER_TRANSMITTER</td><td>6391443</td><td>4.6%</td><td>bénigne</td></tr>
+<tr><td>VDI_CLIENT_OTHER</td><td>6240050</td><td>4.5%</td><td>non bénigne</td></tr>
+<tr><td>QDS_PERSIST_TASK_MAIN_LOOP_SLEEP</td><td>3180060</td><td>2.3%</td><td>non bénigne</td></tr>
+<tr><td>PWAIT_EXTENSIBILITY_CLEANUP_TASK</td><td>3060001</td><td>2.2%</td><td>non bénigne</td></tr>
+</tbody></table>
+</section>
+<section><h2>7. Mémoire (clerks hors buffer pool)</h2>
+<p>20 clerk(s) ; 187416 KB au total dont buffer pool 50592 KB et 136824 KB hors buffer pool.</p>
+<table><thead><tr><th>Clerk</th><th>Nom</th><th>pages_kb</th><th>Part hors buffer pool</th></tr></thead><tbody>
+<tr><td>MEMORYCLERK_SOSNODE</td><td>SOS_Node</td><td>54376</td><td>39.7%</td></tr>
+<tr><td>CACHESTORE_PHDR</td><td>Bound Trees</td><td>14640</td><td>10.7%</td></tr>
+<tr><td>MEMORYCLERK_SQLSTORENG</td><td>Client-Default</td><td>13584</td><td>9.9%</td></tr>
+<tr><td>CACHESTORE_SQLCP</td><td>SQL Plans</td><td>10616</td><td>7.8%</td></tr>
+<tr><td>MEMORYCLERK_SQLGENERAL</td><td>Client-Default</td><td>8224</td><td>6.0%</td></tr>
+<tr><td>MEMORYCLERK_SQLCLR</td><td>Client-Default</td><td>5808</td><td>4.2%</td></tr>
+<tr><td>OBJECTSTORE_SNI_PACKET</td><td>SNIPacket</td><td>4488</td><td>3.3%</td></tr>
+<tr><td>USERSTORE_SCHEMAMGR</td><td>SchemaMgr Store</td><td>4344</td><td>3.2%</td></tr>
+<tr><td>MEMORYCLERK_SQLQUERYPLAN</td><td>XE Engine</td><td>3312</td><td>2.4%</td></tr>
+<tr><td>MEMORYCLERK_SOSOS</td><td>SOSMemoryClerk</td><td>2624</td><td>1.9%</td></tr>
+</tbody></table>
+</section>
+<section><h2>8. Sauvegardes complètes</h2>
+<p>Dernière sauvegarde complète par base ; seuil de fraîcheur 7 jours.</p>
+<table><thead><tr><th>Base</th><th>Dernière complète</th><th>Moins de 7 jours</th></tr></thead><tbody>
+<tr><td>agdb</td><td>2026-12-14T15:05:08</td><td>oui</td></tr>
+<tr><td>blitz_bad_db</td><td>—</td><td>aucune sauvegarde complète</td></tr>
+<tr><td>blitz_pct_growth</td><td>—</td><td>aucune sauvegarde complète</td></tr>
+</tbody></table>
+</section>
+<section><h2>9. Intégrité — pages suspectes</h2>
+<p>Aucune page suspecte mesurée.</p>
+</section>
+<section><h2>10. Agent — jobs en échec</h2>
+<p>1 job(s) ; 1 en échec ou jamais exécuté(s).</p>
+<table><thead><tr><th>Job</th><th>Dernier résultat</th></tr></thead><tbody>
+<tr><td>blitz_failing_job</td><td>last_run_outcome=0</td></tr>
+</tbody></table>
+</section>
+<section><h2>11. Always On</h2>
+<p>1 availability group(s), 2 réplica(s), base(s) synchronisée(s) : agdb.</p>
+<table><thead><tr><th>AG</th><th>Type de cluster</th><th>Réplica</th><th>Rôle</th><th>Mode</th><th>Failover</th><th>Seed</th><th>Connexion</th><th>État</th></tr></thead><tbody>
+<tr><td>ag1</td><td>none</td><td>msag1</td><td>PRIMARY</td><td>SYNCHRONOUS_COMMIT</td><td>MANUAL</td><td>AUTOMATIC</td><td>CONNECTED</td><td>ONLINE</td></tr>
+<tr><td>ag1</td><td>none</td><td>msag2</td><td>SECONDARY</td><td>SYNCHRONOUS_COMMIT</td><td>MANUAL</td><td>AUTOMATIC</td><td>CONNECTED</td><td>—</td></tr>
+</tbody></table>
+<h3>État des bases synchronisées</h3>
+<table><thead><tr><th>AG</th><th>Réplica</th><th>Base</th><th>Synchronisation</th><th>Santé</th><th>Suspendu</th></tr></thead><tbody>
+<tr><td>ag1</td><td>msag1</td><td>agdb</td><td>SYNCHRONIZED</td><td>HEALTHY</td><td>non</td></tr>
+<tr><td>ag1</td><td>msag2</td><td>agdb</td><td>SYNCHRONIZED</td><td>HEALTHY</td><td>non</td></tr>
+</tbody></table>
+</section>
+<section><h2>12. Limites du rapport</h2><ul>
+<li>Instantané ponctuel : aucune tendance historique (croissance, dérive de configuration, récurrence des incidents) n&#x27;est évaluée.</li>
+<li>Aucune connexion au serveur audité : le rapport reflète strictement les fichiers du bundle, sans requête SQL supplémentaire.</li>
+<li>Les données applicatives, le texte des requêtes et les journaux d&#x27;erreurs SQL Server ne sont pas collectés.</li>
+<li>Les tests de bascule, de restauration et de corruption ne sont pas exécutés ; les contrôles AG et sauvegarde décrivent l&#x27;état collecté.</li>
+</ul></section>
+</main><footer>msBlitzAudit — rapport généré hors-ligne depuis le bundle collecté · schéma 1.1</footer>
+</body></html>

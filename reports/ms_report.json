@@ -1,0 +1,862 @@
+{
+  "schema_version": "1.1",
+  "generated_at": "2026-12-15T09:33:33+00:00",
+  "bundle": {
+    "path": "/root/work/msblitz/examples/bundle",
+    "manifest": {
+      "msblitz_version": "1.0.0",
+      "mssql_version": "16.0.4335.5",
+      "collected_at_utc": "2026-12-14T15:57:18.951440+00:00",
+      "databases": [
+        "agdb",
+        "blitz_bad_db",
+        "blitz_pct_growth"
+      ],
+      "files": [
+        {
+          "name": "catalog_db_agdb.json",
+          "size_bytes": 2008
+        },
+        {
+          "name": "catalog_db_blitz_bad_db.json",
+          "size_bytes": 5131
+        },
+        {
+          "name": "catalog_db_blitz_pct_growth.json",
+          "size_bytes": 2652
+        },
+        {
+          "name": "stat_db_agdb.json",
+          "size_bytes": 17165
+        },
+        {
+          "name": "stat_db_blitz_bad_db.json",
+          "size_bytes": 18261
+        },
+        {
+          "name": "stat_db_blitz_pct_growth.json",
+          "size_bytes": 17657
+        },
+        {
+          "name": "hadr/ag_topology.json",
+          "size_bytes": 1232
+        },
+        {
+          "name": "hadr/mirroring.json",
+          "size_bytes": 2
+        },
+        {
+          "name": "hadr/replica_states.json",
+          "size_bytes": 900
+        },
+        {
+          "name": "backup/backupset.json",
+          "size_bytes": 293
+        },
+        {
+          "name": "backup/integrity.json",
+          "size_bytes": 2
+        },
+        {
+          "name": "agent/jobs.json",
+          "size_bytes": 314
+        },
+        {
+          "name": "instance/assemblies.json",
+          "size_bytes": 134
+        },
+        {
+          "name": "instance/blocking_snapshot.json",
+          "size_bytes": 4865
+        },
+        {
+          "name": "instance/configurations.json",
+          "size_bytes": 15233
+        },
+        {
+          "name": "instance/linked_servers.json",
+          "size_bytes": 196
+        },
+        {
+          "name": "instance/memory_clerks.json",
+          "size_bytes": 1448
+        },
+        {
+          "name": "instance/meta_instance.json",
+          "size_bytes": 279
+        },
+        {
+          "name": "instance/perf_counters_key.json",
+          "size_bytes": 5040
+        },
+        {
+          "name": "instance/resource_governor_config.json",
+          "size_bytes": 47
+        },
+        {
+          "name": "instance/resource_governor_pools.json",
+          "size_bytes": 497
+        },
+        {
+          "name": "instance/server_audits.json",
+          "size_bytes": 2
+        },
+        {
+          "name": "instance/server_principals.json",
+          "size_bytes": 3540
+        },
+        {
+          "name": "instance/server_roles.json",
+          "size_bytes": 267
+        },
+        {
+          "name": "instance/sys_info.json",
+          "size_bytes": 196
+        },
+        {
+          "name": "instance/tempdb_files.json",
+          "size_bytes": 579
+        },
+        {
+          "name": "instance/trace_flags.json",
+          "size_bytes": 2
+        },
+        {
+          "name": "instance/wait_stats.json",
+          "size_bytes": 13226
+        }
+      ],
+      "schema_version": "1"
+    },
+    "fingerprint_sha256": "6899f779717dc54197cbdb6e43fa1d0caaf36ebe34e9138f9e778f4627c9df7e",
+    "validation": {
+      "sha256_entries": 30,
+      "ok": true,
+      "issues": []
+    }
+  },
+  "instance": {
+    "server_name": "msag1",
+    "version": "16.0.4335.5",
+    "edition": "Developer Edition (64-bit)",
+    "product_level": "RTM",
+    "update_level": "CU28",
+    "is_hadr_enabled": 1,
+    "collected_at_utc": "2026-12-14T15:57:18.951440+00:00"
+  },
+  "summary": {
+    "pass": 29,
+    "fail": 0,
+    "na": 2,
+    "conditional_na": 2
+  },
+  "scores": {
+    "performance": {
+      "pass": 14,
+      "fail": 0,
+      "na": 1,
+      "score": 100.0
+    },
+    "stability": {
+      "pass": 5,
+      "fail": 0,
+      "na": 0,
+      "score": 100.0
+    },
+    "security": {
+      "pass": 6,
+      "fail": 0,
+      "na": 1,
+      "score": 100.0
+    },
+    "availability": {
+      "pass": 4,
+      "fail": 0,
+      "na": 2,
+      "score": 100.0
+    }
+  },
+  "findings": [
+    {
+      "id": "PERF-01",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "MAXDOP = 0",
+      "evidence": "97 configuration(s) ; attendu max degree of parallelism value_in_use=0",
+      "recommendation": "Fixer MAXDOP selon le nombre de cœurs et la charge ; ne pas laisser 0 par défaut.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-02",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "cost threshold for parallelism = 5",
+      "evidence": "97 configuration(s) ; attendu cost threshold for parallelism value_in_use=5",
+      "recommendation": "Relever le seuil de parallélisme au-delà de 5 pour éviter le parallélisme parasite.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-03",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "optimize for ad hoc workloads = 0",
+      "evidence": "97 configuration(s) ; attendu optimize for ad hoc workloads value_in_use=0",
+      "recommendation": "Activer optimize for ad hoc workloads pour limiter la pollution du cache de plans.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-04",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "AUTO_SHRINK ON sur blitz_bad_db",
+      "evidence": "3 catalogue(s) ; attendu blitz_bad_db is_auto_shrink_on=true",
+      "recommendation": "Désactiver AUTO_SHRINK sur la base et surveiller la croissance des fichiers.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-05",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "AUTO_CLOSE ON sur blitz_bad_db",
+      "evidence": "3 catalogue(s) ; attendu blitz_bad_db is_auto_close_on=true",
+      "recommendation": "Désactiver AUTO_CLOSE : la fermeture/réouverture dégrade le cache et les plans.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-06",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Table heap sans clé primaire (dbo.heap_no_pk)",
+      "evidence": "3 catalogue(s) ; attendu heap_no_pk is_heap=true no_pk=true",
+      "recommendation": "Créer une clé primaire clustering sur la table heap sans PK.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-07",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Index clustered sur colonne GUID (dbo.guid_clustered)",
+      "evidence": "3 catalogue(s) ; attendu guid_clustered clustered_on_guid=true",
+      "recommendation": "Remplacer la PK clustered sur GUID NEWID() par une clé séquentielle ou un GUID séquentiel.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-08",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "LOW",
+      "title": "Index jamais lu mais écrit (ix_never_read)",
+      "evidence": "3 statistique(s) ; attendu ix_never_read is_write_only_index=true",
+      "recommendation": "Supprimer ou fusionner l'index jamais lu qui ne génère que des écritures.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-09",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Fonction scalaire T-SQL (dbo.fn_scalar_bad)",
+      "evidence": "3 catalogue(s) ; attendu fn_scalar_bad présent",
+      "recommendation": "Réécrire la fonction scalaire en fonction inline ou en logique ensembliste.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-10",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "LOW",
+      "title": "Index redondant sur dbo.table_redundant_idx",
+      "evidence": "3 statistique(s) ; attendu redundant_indexes sur table_redundant_idx",
+      "recommendation": "Supprimer l'index redondant dont les colonnes clés sont un préfixe d'un autre index.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-11",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Autogrowth en pourcentage (blitz_pct_growth)",
+      "evidence": "3 statistique(s) ; attendu is_percent_growth=true",
+      "recommendation": "Remplacer l'autogrowth en pourcentage par une croissance fixe en Mo.",
+      "na_kind": null
+    },
+    {
+      "id": "PERF-12",
+      "axis": "performance",
+      "status": "NA",
+      "severity": "MED",
+      "title": "tempdb mono-fichier de données",
+      "evidence": "tempdb mono-fichier — conteneur Linux mono-instance : tempdb 2 fichiers, non représentatif",
+      "recommendation": "Créer plusieurs fichiers de données tempdb, de taille égale et à croissance fixe.",
+      "na_kind": "static"
+    },
+    {
+      "id": "WAIT-01",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Attente dominante non bénigne > 10 % du wait_time_ms total",
+      "evidence": "102 attentes ; dominante non bénigne VDI_CLIENT_OTHER=6240050 ms (4.5%) ; seuil 10%",
+      "recommendation": "Identifier la requête ou la charge responsable de l'attente dominante et la corriger.",
+      "na_kind": null
+    },
+    {
+      "id": "WAIT-02",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Attentes ciblées > 10 % du wait_time_ms total",
+      "evidence": "ciblées=11701 ms (0.0%) sur 139976819 ms ; seuil 10% ; top: LCK_M_U=4553ms, PAGEIOLATCH_SH=2354ms, WRITELOG=1978ms",
+      "recommendation": "Traiter en priorité les attentes I/O, log, parallélisme et verrous majoritaires.",
+      "na_kind": null
+    },
+    {
+      "id": "MEM-01",
+      "axis": "performance",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Clerk hors buffer pool dominant ou MEMORYCLERK_SQL* anormal",
+      "evidence": "20 clerks ; hors buffer pool 136824 KB ; premier=MEMORYCLERK_SOSNODE 39.7% ; premier SQL=MEMORYCLERK_SQLSTORENG 9.9%",
+      "recommendation": "Revoir la consommation des clerks hors buffer pool et plafonner les clerks SQL anormaux.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-01",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Compte sa actif et non renommé",
+      "evidence": "33 principal(aux) ; attendu name=sa is_disabled=false",
+      "recommendation": "Désactiver ou renommer le compte sa et utiliser une authentification nominative.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-02",
+      "axis": "security",
+      "status": "NA",
+      "severity": "HIGH",
+      "title": "xp_cmdshell activé",
+      "evidence": "xp_cmdshell non supporté sous Linux (Msg 15392) — non applicable",
+      "recommendation": "Désactiver xp_cmdshell ou restreindre son exécution aux seuls comptes nécessaires.",
+      "na_kind": "static"
+    },
+    {
+      "id": "SEC-03",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Cross-database ownership chaining activé",
+      "evidence": "97 configuration(s) ; attendu cross db ownership chaining value_in_use=1",
+      "recommendation": "Désactiver cross-database ownership chaining et gérer les permissions par base.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-04",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "TRUSTWORTHY ON sur blitz_bad_db",
+      "evidence": "3 catalogue(s) ; attendu blitz_bad_db is_trustworthy_on=true",
+      "recommendation": "Repasser blitz_bad_db en TRUSTWORTHY OFF et vérifier les assemblies signées.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-05",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Linked server avec login mappé",
+      "evidence": "1 linked server(s) ; attendu has_login_mapping=true",
+      "recommendation": "Retirer le mapping de login du linked server sauf besoin métier documenté.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-06",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Login SQL sans CHECK_POLICY (blitz_weak_login)",
+      "evidence": "33 principal(aux) ; attendu blitz_weak_login is_policy_checked=false",
+      "recommendation": "Activer la politique de mot de passe et l'expiration sur le login concerné.",
+      "na_kind": null
+    },
+    {
+      "id": "SEC-07",
+      "axis": "security",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Aucun audit SQL Server configuré",
+      "evidence": "0 audit(s) ; attendu liste vide",
+      "recommendation": "Configurer un audit SQL Server avec une cible persistante et une purge maîtrisée.",
+      "na_kind": null
+    },
+    {
+      "id": "STAB-01",
+      "axis": "stability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Base en SIMPLE sans sauvegarde (blitz_bad_db)",
+      "evidence": "blitz_bad_db SIMPLE=True, sauvegarde absente=True (sources catalog_db_*.json + backup/backupset.json)",
+      "recommendation": "Passer la base en FULL et mettre en place une sauvegarde complète et log régulière.",
+      "na_kind": null
+    },
+    {
+      "id": "STAB-02",
+      "axis": "stability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "page_verify = NONE sur blitz_bad_db",
+      "evidence": "3 catalogue(s) ; attendu blitz_bad_db page_verify_option_desc=NONE",
+      "recommendation": "Activer PAGE_VERIFY CHECKSUM sur la base pour détecter la corruption.",
+      "na_kind": null
+    },
+    {
+      "id": "STAB-03",
+      "axis": "stability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Base sans sauvegarde complète de moins de 7 jours",
+      "evidence": "2 ligne(s) backupset ; blitz_bad_db=aucune sauvegarde complète; blitz_pct_growth=aucune sauvegarde complète",
+      "recommendation": "Planifier des sauvegardes complètes régulières (moins de 7 jours) pour chaque base.",
+      "na_kind": null
+    },
+    {
+      "id": "STAB-04",
+      "axis": "stability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Page suspecte détectée (msdb.dbo.suspect_pages)",
+      "evidence": "0 page suspecte mesurée (famille vide ou aucune ligne)",
+      "recommendation": "Investiguer les pages suspectes, restaurer depuis une sauvegarde saine et lancer DBCC CHECKDB.",
+      "na_kind": null
+    },
+    {
+      "id": "AGENT-01",
+      "axis": "stability",
+      "status": "PASS",
+      "severity": "MED",
+      "title": "Job SQL Agent en échec ou jamais exécuté",
+      "evidence": "1 job(s) ; blitz_failing_job=last_run_outcome=0",
+      "recommendation": "Corriger le job SQL Agent en échec et vérifier la planification des jobs jamais exécutés.",
+      "na_kind": null
+    },
+    {
+      "id": "AG-01",
+      "axis": "availability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Réplica déconnecté ou non sain",
+      "evidence": "aucun réplica déconnecté / NOT_HEALTHY (un état NULL est toléré)",
+      "recommendation": "Rétablir la connexion du réplica et investiguer tout état opérationnel NOT_HEALTHY.",
+      "na_kind": null
+    },
+    {
+      "id": "AG-02",
+      "axis": "availability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Base AG non synchronisée ou en mauvaise santé",
+      "evidence": "2 état(s) de base ; aucun NOT SYNCHRONIZING / NOT_HEALTHY",
+      "recommendation": "Rétablir la synchronisation de la base AG et vérifier le réseau et les files de redo.",
+      "na_kind": null
+    },
+    {
+      "id": "AG-03",
+      "axis": "availability",
+      "status": "NA",
+      "severity": "MED",
+      "title": "SYNCHRONOUS_COMMIT avec failover MANUAL",
+      "evidence": "cluster_type_desc=NONE sur ag1 : bascule automatique inexistante par construction",
+      "recommendation": "Passer le failover en AUTOMATIC ou documenter l'absence de bascule automatique.",
+      "na_kind": "conditional"
+    },
+    {
+      "id": "AG-04",
+      "axis": "availability",
+      "status": "PASS",
+      "severity": "HIGH",
+      "title": "Flux de synchronisation suspendu",
+      "evidence": "2 état(s) de base ; aucun flux suspendu",
+      "recommendation": "Reprendre le flux suspendu et qualifier la cause (réseau, disque, quorum).",
+      "na_kind": null
+    },
+    {
+      "id": "AG-05",
+      "axis": "availability",
+      "status": "NA",
+      "severity": "MED",
+      "title": "Aucun listener AG configuré",
+      "evidence": "cluster_type_desc=NONE sur ag1 : aucun listener possible dans ce mode",
+      "recommendation": "Configurer un listener AG pour exposer une cible de connexion stable.",
+      "na_kind": "conditional"
+    },
+    {
+      "id": "AG-06",
+      "axis": "availability",
+      "status": "PASS",
+      "severity": "LOW",
+      "title": "SEEDING_MODE = MANUAL",
+      "evidence": "aucun réplica en seed MANUAL",
+      "recommendation": "Qualifier le seed manuel : planifier sauvegarde/restauration ou activer le seed automatique.",
+      "na_kind": null
+    }
+  ],
+  "databases": [
+    {
+      "name": "agdb",
+      "catalog_present": true,
+      "size_mb": 16,
+      "data_size_mb": 8,
+      "log_size_mb": 8,
+      "recovery_model": "FULL",
+      "auto_shrink": false,
+      "auto_close": false,
+      "page_verify": "CHECKSUM",
+      "state": "ONLINE",
+      "table_count": 1,
+      "index_count": 1,
+      "indexes": [
+        {
+          "table": "t",
+          "name": "PK__t__3213E83FD783F20B",
+          "type": "CLUSTERED",
+          "key_columns": "id"
+        }
+      ]
+    },
+    {
+      "name": "blitz_bad_db",
+      "catalog_present": true,
+      "size_mb": 16,
+      "data_size_mb": 8,
+      "log_size_mb": 8,
+      "recovery_model": "SIMPLE",
+      "auto_shrink": true,
+      "auto_close": true,
+      "page_verify": "NONE",
+      "state": "ONLINE",
+      "table_count": 3,
+      "index_count": 6,
+      "indexes": [
+        {
+          "table": "guid_clustered",
+          "name": "pk_guid_clustered",
+          "type": "CLUSTERED",
+          "key_columns": "id"
+        },
+        {
+          "table": "heap_no_pk",
+          "name": null,
+          "type": "HEAP",
+          "key_columns": null
+        },
+        {
+          "table": "table_redundant_idx",
+          "name": "PK__table_re__3213E83F8E0B9431",
+          "type": "CLUSTERED",
+          "key_columns": "id"
+        },
+        {
+          "table": "table_redundant_idx",
+          "name": "ix_a",
+          "type": "NONCLUSTERED",
+          "key_columns": "col_a"
+        },
+        {
+          "table": "table_redundant_idx",
+          "name": "ix_a_b",
+          "type": "NONCLUSTERED",
+          "key_columns": "col_a,col_b"
+        },
+        {
+          "table": "table_redundant_idx",
+          "name": "ix_a_b_c",
+          "type": "NONCLUSTERED",
+          "key_columns": "col_a,col_b,col_c"
+        }
+      ]
+    },
+    {
+      "name": "blitz_pct_growth",
+      "catalog_present": true,
+      "size_mb": 16,
+      "data_size_mb": 8,
+      "log_size_mb": 8,
+      "recovery_model": "FULL",
+      "auto_shrink": false,
+      "auto_close": false,
+      "page_verify": "CHECKSUM",
+      "state": "ONLINE",
+      "table_count": 1,
+      "index_count": 2,
+      "indexes": [
+        {
+          "table": "table_with_unused_idx",
+          "name": "PK__table_wi__3213E83F9E87B01D",
+          "type": "CLUSTERED",
+          "key_columns": "id"
+        },
+        {
+          "table": "table_with_unused_idx",
+          "name": "ix_never_read",
+          "type": "NONCLUSTERED",
+          "key_columns": "col_a"
+        }
+      ]
+    }
+  ],
+  "hadr": {
+    "present": true,
+    "reason": null,
+    "replica_states_error": null,
+    "ag_count": 1,
+    "replica_count": 2,
+    "database_names": [
+      "agdb"
+    ],
+    "availability_groups": [
+      {
+        "name": "ag1",
+        "cluster_type": "none",
+        "replicas": [
+          {
+            "name": "msag1",
+            "role": "PRIMARY",
+            "availability_mode": "SYNCHRONOUS_COMMIT",
+            "failover_mode": "MANUAL",
+            "seeding_mode": "AUTOMATIC",
+            "connected_state": "CONNECTED",
+            "operational_state": "ONLINE",
+            "synchronization_health": "HEALTHY"
+          },
+          {
+            "name": "msag2",
+            "role": "SECONDARY",
+            "availability_mode": "SYNCHRONOUS_COMMIT",
+            "failover_mode": "MANUAL",
+            "seeding_mode": "AUTOMATIC",
+            "connected_state": "CONNECTED",
+            "operational_state": null,
+            "synchronization_health": "HEALTHY"
+          }
+        ],
+        "listeners": [],
+        "databases": [
+          "agdb"
+        ]
+      }
+    ],
+    "replica_states": [
+      {
+        "ag_name": "ag1",
+        "database_name": "agdb",
+        "replica_server_name": "msag1",
+        "group_database_id": "AA09286E-FCA6-47CD-9DDF-A8B12AAE5B40",
+        "synchronization_state_desc": "SYNCHRONIZED",
+        "synchronization_health_desc": "HEALTHY",
+        "log_send_queue_size": null,
+        "log_send_rate": null,
+        "redo_queue_size": null,
+        "redo_rate": null,
+        "last_commit_time": "2026-12-14T15:23:49.127",
+        "is_suspended": false,
+        "suspend_reason_desc": null,
+        "secondary_lag_seconds": null,
+        "is_commit_participant": true
+      },
+      {
+        "ag_name": "ag1",
+        "database_name": "agdb",
+        "replica_server_name": "msag2",
+        "group_database_id": "AA09286E-FCA6-47CD-9DDF-A8B12AAE5B40",
+        "synchronization_state_desc": "SYNCHRONIZED",
+        "synchronization_health_desc": "HEALTHY",
+        "log_send_queue_size": 60,
+        "log_send_rate": 25400,
+        "redo_queue_size": 0,
+        "redo_rate": 2774,
+        "last_commit_time": "2026-12-14T15:23:49.127",
+        "is_suspended": false,
+        "suspend_reason_desc": null,
+        "secondary_lag_seconds": 0,
+        "is_commit_participant": true
+      }
+    ]
+  },
+  "waits": {
+    "present": true,
+    "reason": null,
+    "row_count": 102,
+    "total_ms": 139976819.0,
+    "top": [
+      {
+        "wait_type": "SOS_WORK_DISPATCHER",
+        "wait_time_ms": 118050653.0,
+        "share": 0.8433585921108837,
+        "benign": true,
+        "targeted": false
+      },
+      {
+        "wait_type": "BROKER_TRANSMITTER",
+        "wait_time_ms": 6391443.0,
+        "share": 0.04566072472328436,
+        "benign": true,
+        "targeted": false
+      },
+      {
+        "wait_type": "VDI_CLIENT_OTHER",
+        "wait_time_ms": 6240050.0,
+        "share": 0.04457916706908449,
+        "benign": false,
+        "targeted": false
+      },
+      {
+        "wait_type": "QDS_PERSIST_TASK_MAIN_LOOP_SLEEP",
+        "wait_time_ms": 3180060.0,
+        "share": 0.022718475978511843,
+        "benign": false,
+        "targeted": false
+      },
+      {
+        "wait_type": "PWAIT_EXTENSIBILITY_CLEANUP_TASK",
+        "wait_time_ms": 3060001.0,
+        "share": 0.021860769675013117,
+        "benign": false,
+        "targeted": false
+      }
+    ]
+  },
+  "memory": {
+    "present": true,
+    "reason": null,
+    "row_count": 20,
+    "total_kb": 187416.0,
+    "bufferpool_kb": 50592.0,
+    "non_bufferpool_kb": 136824.0,
+    "clerks": [
+      {
+        "type": "MEMORYCLERK_SOSNODE",
+        "name": "SOS_Node",
+        "pages_kb": 54376.0,
+        "share": 0.39741565807168333
+      },
+      {
+        "type": "CACHESTORE_PHDR",
+        "name": "Bound Trees",
+        "pages_kb": 14640.0,
+        "share": 0.10699877214523767
+      },
+      {
+        "type": "MEMORYCLERK_SQLSTORENG",
+        "name": "Client-Default",
+        "pages_kb": 13584.0,
+        "share": 0.09928082792492546
+      },
+      {
+        "type": "CACHESTORE_SQLCP",
+        "name": "SQL Plans",
+        "pages_kb": 10616.0,
+        "share": 0.07758872712389639
+      },
+      {
+        "type": "MEMORYCLERK_SQLGENERAL",
+        "name": "Client-Default",
+        "pages_kb": 8224.0,
+        "share": 0.060106414079401274
+      },
+      {
+        "type": "MEMORYCLERK_SQLCLR",
+        "name": "Client-Default",
+        "pages_kb": 5808.0,
+        "share": 0.042448693211717244
+      },
+      {
+        "type": "OBJECTSTORE_SNI_PACKET",
+        "name": "SNIPacket",
+        "pages_kb": 4488.0,
+        "share": 0.03280126293632696
+      },
+      {
+        "type": "USERSTORE_SCHEMAMGR",
+        "name": "SchemaMgr Store",
+        "pages_kb": 4344.0,
+        "share": 0.03174881599719347
+      },
+      {
+        "type": "MEMORYCLERK_SQLQUERYPLAN",
+        "name": "XE Engine",
+        "pages_kb": 3312.0,
+        "share": 0.024206279600070164
+      },
+      {
+        "type": "MEMORYCLERK_SOSOS",
+        "name": "SOSMemoryClerk",
+        "pages_kb": 2624.0,
+        "share": 0.019177922001987955
+      }
+    ]
+  },
+  "backups": {
+    "present": true,
+    "reason": null,
+    "row_count": 2,
+    "recent_days": 7,
+    "databases": [
+      {
+        "name": "agdb",
+        "last_full": "2026-12-14T15:05:08",
+        "recent": true
+      },
+      {
+        "name": "blitz_bad_db",
+        "last_full": null,
+        "recent": null
+      },
+      {
+        "name": "blitz_pct_growth",
+        "last_full": null,
+        "recent": null
+      }
+    ]
+  },
+  "integrity": {
+    "present": true,
+    "reason": null,
+    "suspect_count": 0,
+    "rows": []
+  },
+  "agent": {
+    "present": true,
+    "reason": null,
+    "job_count": 1,
+    "jobs": [
+      {
+        "name": "blitz_failing_job",
+        "outcome": 0,
+        "state": "last_run_outcome=0",
+        "last_run_date": 20260101,
+        "last_run_time": 0
+      }
+    ],
+    "failed": [
+      {
+        "name": "blitz_failing_job",
+        "outcome": 0,
+        "state": "last_run_outcome=0"
+      }
+    ]
+  },
+  "limits": [
+    "Instantané ponctuel : aucune tendance historique (croissance, dérive de configuration, récurrence des incidents) n'est évaluée.",
+    "Aucune connexion au serveur audité : le rapport reflète strictement les fichiers du bundle, sans requête SQL supplémentaire.",
+    "Les données applicatives, le texte des requêtes et les journaux d'erreurs SQL Server ne sont pas collectés.",
+    "Les tests de bascule, de restauration et de corruption ne sont pas exécutés ; les contrôles AG et sauvegarde décrivent l'état collecté."
+  ]
+}
