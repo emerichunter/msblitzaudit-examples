@@ -6,7 +6,7 @@ These are real reports generated from a throwaway SQL Server 2022 instance (a tw
 
 ### Reports
 
-- `reports/ms_report.html` — **health, stability and security report**. Answers: what does this instance look like, which controls are confirmed, and what should be fixed first? Covers the audited instance, the summary and per-axis scores, findings per axis, motivated non-applicable controls, every database, wait statistics, memory clerks, backups, suspect pages, SQL Agent jobs, and the Always On availability group.
+- `reports/ms_report.html` — **health, stability and security report**. Answers: what does this instance look like, which controls are confirmed, and what should be fixed first? Covers the audited instance, the summary and per-axis scores, findings per axis, motivated non-applicable controls, every database, wait statistics, memory clerks, backups, suspect pages, SQL Agent jobs, the Always On availability group, and the plans/distribution section — top plans with a **normalized query text** (literals replaced by `?`), plus the Query Store / plan-cache top queries in collapsible, copyable blocks.
 - `reports/ms_report.json` — the same run as stable JSON (schema `1.1`) for tooling and diffing.
 
 Both cover the same bundle. The fixture is SQL Server 2022 `16.0.4335.5` Developer Edition (64-bit), CU28, on Linux, with an availability group `ag1` between `msag1` (primary) and `msag2` (secondary) in `CLUSTER_TYPE = NONE`, plus the databases `agdb`, `blitz_bad_db` and `blitz_pct_growth`. The seed deliberately plants known anti-patterns; on this bundle the engine reports **29 conclusive controls, 0 not conclusive, 2 static non-applicable**, and **2 conditional non-applicable** controls for the availability group (`AG-03` and `AG-05` are inapplicable by construction when every AG uses `CLUSTER_TYPE = NONE`). The report interface is in French; control identifiers and measured values are language-neutral.
@@ -63,6 +63,22 @@ python3 ms_report.py --bundle ./bundle
 ```
 
 The reports in this repository were generated with this flow against SQL Server 2022 `16.0.4335.5`. A single container reproduces every non-Always On finding. The sample bundle additionally uses a two-node availability group built with `CLUSTER_TYPE = NONE`; `demo/README.md` describes that topology and its limits.
+
+## Supported versions
+
+The fixture is SQL Server 2022 `16.0.4335.5`. What is validated live, and what remains:
+
+| Scope | 2017 (14.x) | 2019 (15.x) | 2022 (16.x) |
+|---|---|---|---|
+| General collection (instance, per-database, backups, Agent, Always On) | Validated live | Validated live | Validated live |
+| Plans & distribution (`plan_summary_top30`, `stat_histograms`, `query_text_normalized`, `--with-plan-xml`) | To replay | To replay | Validated live |
+
+- Minimum supported version is **SQL Server 2017**; 2016 is not supported (`STRING_AGG` absent).
+- The plans/histograms/query-text family is validated live on **2022 only**; the SQL runs on
+  2017+ (session temp table + recursive CTE, no 2019/2022-only syntax) but the 2017 and 2019
+  containers have not been replayed yet — that is the complement to replay (heavy images, tight
+  disk on the dev host).
+- Azure SQL Database / Managed Instance is in scope, not yet live-validated.
 
 ## What the report does not do
 
